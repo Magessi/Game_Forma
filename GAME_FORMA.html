@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FORMA!</title>
+<!-- Fredoka: se estiver offline o link falha silenciosamente e usa-se o fallback do sistema -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   FORMA! v2 — identidade visual (secção 9 da spec)
+   Regra fundamental: cores de FEEDBACK nunca pertencem à
+   paleta de CONTEÚDO (formas jogáveis).
+   ============================================================ */
+:root {
+    --bg:            #FDF6EC;
+    --card:          #FFFFFF;
+    --ink:           #2B2B2B;
+    --ink-soft:      #6B6B6B;
+
+    --forma-red:     #E63946;
+    --forma-yellow:  #FFB703;
+    --forma-blue:    #3A86FF;
+    --forma-white:   #FFFFFF;
+    --forma-black:   #2B2B2B;
+    --forma-green:   #2EC4B6;
+    --forma-orange:  #FB8500;
+    --forma-purple:  #8338EC;
+
+    --accent:        #E63946;   /* só no "!" do logo e CTAs */
+    --star:          #FFC94D;
+    --error-flash:   #4A4A4A;
+    --time-ok:       #7BC950;
+    --time-warn:     #FFB703;
+    --time-danger:   #FB8500;
+
+    --radius: 20px;
+    --shadow: 0 4px 14px rgba(43,43,43,.09);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; }
+
+body {
+    font-family: 'Fredoka', 'Baloo 2', 'Nunito', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: .75rem;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#app { width: 100%; max-width: 520px; }
+
+.screen { display: none; flex-direction: column; gap: .9rem; padding-bottom: 6rem; }
+.screen.active { display: flex; }
+
+.hidden { display: none !important; }
+
+/* ---------- Botões "gordos" (estilo sticker) ---------- */
+.btn-fat {
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-bottom: 4px solid rgba(0,0,0,.28);
+    border-radius: 16px;
+    padding: .9rem 1.2rem;
+    cursor: pointer;
+    min-height: 56px;
+    transition: transform .08s;
+}
+.btn-fat:active { transform: translateY(3px); border-bottom-width: 1px; }
+.btn-fat.secondary { background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-bottom-width: 5px; }
+.btn-fat.blue { background: var(--forma-blue); }
+
+.btn-round {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+}
+.btn-round:active { transform: scale(.92); }
+
+/* ---------- Ecrã inicial ---------- */
+.home-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.home-top .spacer { flex: 1; }
+
+.toggle-switch { position: relative; display: inline-block; width: 64px; height: 36px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-switch .slider {
+    position: absolute; inset: 0;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 34px;
+    cursor: pointer;
+    transition: .3s;
+}
+.toggle-switch .slider:before {
+    content: "PT";
+    position: absolute;
+    height: 24px; width: 24px;
+    left: 3px; top: 3px;
+    background: var(--forma-blue);
+    color: #fff;
+    border-radius: 50%;
+    font-weight: 700; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    transition: .3s;
+}
+.toggle-switch input:checked + .slider:before { transform: translateX(28px); content: "EN"; }
+
+.logo {
+    display: flex; justify-content: center; align-items: center;
+    font-size: 3.4rem; font-weight: 700;
+    margin-top: .6rem;
+    line-height: 1;
+}
+.logo canvas { width: 52px; height: 52px; }
+.logo .bang { color: var(--accent); margin-left: 2px; }
+
+.tagline {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: .3rem;
+}
+
+#player-name {
+    width: 100%;
+    padding: .8rem;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-align: center;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+}
+#player-name:focus { outline: 3px solid var(--forma-blue); }
+
+.age-block { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.age-block h3 { font-size: 1rem; font-weight: 600; }
+.age-pills { display: flex; gap: .5rem; background: rgba(43,43,43,.07); border-radius: 16px; padding: 5px; }
+.age-pill {
+    font-family: inherit;
+    font-size: 1.05rem; font-weight: 600;
+    padding: .55rem 1.1rem;
+    border: none; border-radius: 12px;
+    background: transparent; color: var(--ink-soft);
+    cursor: pointer;
+}
+.age-pill.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.mode-card {
+    font-family: inherit;
+    background: var(--card);
+    border: none;
+    border-bottom: 4px solid rgba(0,0,0,.13);
+    border-radius: var(--radius);
+    padding: .9rem .6rem .8rem;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    transition: transform .08s;
+}
+.mode-card:active { transform: translateY(3px); border-bottom-width: 1px; }
+.mode-card .mi { font-size: 2.1rem; display: block; }
+.mode-card h4 { font-size: 1.06rem; font-weight: 600; margin: .3rem 0 .1rem; }
+.mode-card p { font-size: .78rem; color: var(--ink-soft); font-weight: 500; line-height: 1.25; }
+
+/* ---------- Ecrã de jogo ---------- */
+.game-header { display: flex; align-items: center; gap: .6rem; }
+#mode-label { font-weight: 700; font-size: 1.15rem; flex: 1; }
+#round-label { font-weight: 600; color: var(--ink-soft); font-size: 1rem; }
+#btn-quit {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#streak-badge {
+    background: var(--card);
+    border: 3px solid var(--forma-orange);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: .2rem .65rem;
+    animation: flamePulse 1s ease infinite;
+}
+@keyframes flamePulse { 50% { transform: scale(1.09); } }
+
+#duel-banner {
+    text-align: center;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 12px;
+    padding: .35rem;
+    font-size: 1rem;
+}
+
+.timebar-wrap {
+    position: relative;
+    height: 18px;
+    background: rgba(43,43,43,.12);
+    border-radius: 12px;
+    overflow: visible;
+}
+#timebar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 12px;
+    background: var(--time-ok);
+    transition: width .15s linear, background-color .4s;
+}
+.penalty-float {
+    position: absolute;
+    right: 4px; top: -8px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+.penalty-float.show { animation: floatUp 1.1s ease forwards; }
+@keyframes floatUp {
+    0%   { opacity: 0; transform: translateY(4px) scale(.6); }
+    18%  { opacity: 1; transform: translateY(-14px) scale(1.35); }
+    100% { opacity: 0; transform: translateY(-46px) scale(1); }
+}
+
+.question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: .9rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 82px;
+}
+#question-text {
+    flex: 1;
+    font-size: 1.45rem;  /* min 22–24px por spec */
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+#question-text .q-key { font-weight: 700; }
+#question-text .q-not { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#question-text .q-or  { font-weight: 700; }
+
+#stroop-hint {
+    background: var(--forma-yellow);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: .5rem .8rem;
+    font-weight: 600;
+    font-size: .95rem;
+    text-align: center;
+    animation: hintPop .35s ease;
+}
+@keyframes hintPop { from { transform: scale(.85); opacity: 0; } }
+
+/* ---------- Tabuleiro ---------- */
+.board {
+    display: grid;
+    gap: .7rem;
+    padding: .7rem;
+    background: var(--card);
+    border: 4px solid var(--ink);
+    border-radius: var(--radius);
+}
+.cell {
+    position: relative;
+    background: var(--card);
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 0;
+    cursor: default;
+    aspect-ratio: 1 / 1;
+    overflow: visible;
+    transition: transform .12s;
+}
+.cell canvas { width: 100%; height: 100%; display: block; }
+.cell.selectable { cursor: pointer; }
+.cell.selectable:active { transform: scale(.95); }
+.cell.selected { border-color: var(--ink); background: rgba(43,43,43,.05); }
+.cell.selected::after {
+    content: '✓';
+    position: absolute;
+    top: -9px; right: -9px;
+    width: 28px; height: 28px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 700;
+    z-index: 5;
+}
+.cell.pop { animation: cellPop .5s ease; }
+@keyframes cellPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.16) rotate(-3deg); }
+    70% { transform: scale(.97); }
+    100% { transform: scale(1); }
+}
+/* Erro: shake + flash cinzento-escuro (nunca vermelho/verde nas formas) */
+.cell.err { animation: errFlash .55s ease; }
+@keyframes errFlash {
+    0%, 100% { background: var(--card); transform: translateX(0); }
+    15% { background: var(--error-flash); transform: translateX(-7px); }
+    35% { background: var(--error-flash); transform: translateX(7px); }
+    55% { background: var(--card); transform: translateX(-4px); }
+    75% { transform: translateX(3px); }
+}
+.cell .cover {
+    position: absolute;
+    inset: 0;
+    background: var(--forma-blue);
+    border-radius: 13px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #fff;
+    z-index: 4;
+}
+.cell.covered .cover { display: flex; animation: coverFlip .4s ease; }
+@keyframes coverFlip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+
+/* shake do cartão da pergunta em erro */
+.shake { animation: cardShake .45s ease; }
+@keyframes cardShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(4px); }
+}
+
+/* ---------- Área de resposta ---------- */
+#answer-area { display: flex; flex-direction: column; gap: .7rem; }
+#btn-confirm { font-size: 1.4rem; }
+
+.number-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.number-pad button {
+    font-family: inherit;
+    font-size: 1.4rem; font-weight: 600;
+    min-height: 52px;
+    border: 3px solid var(--ink);
+    border-bottom-width: 5px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+}
+.number-pad button:active { transform: translateY(2px); border-bottom-width: 3px; }
+.number-pad button.err { animation: cardShake .45s ease; background: var(--error-flash); color: #fff; }
+
+.vf-wrap { display: flex; gap: .7rem; }
+.vf-wrap .btn-fat { flex: 1; font-size: 1.3rem; }
+
+/* ---------- Estrelas (burst entre rondas) ---------- */
+#burst {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+    z-index: 60;
+}
+#burst.show { display: flex; }
+#burst .b-star {
+    font-size: 4rem;
+    color: var(--star);
+    text-shadow: 0 3px 0 rgba(43,43,43,.25);
+    opacity: 0;
+    transform: scale(.2);
+    animation: starPop .5s cubic-bezier(.2,1.6,.4,1) forwards;
+    margin: 0 .2rem;
+}
+#burst .b-star.off { color: rgba(43,43,43,.18); text-shadow: none; }
+@keyframes starPop { to { opacity: 1; transform: scale(1); } }
+
+/* ---------- Resultados ---------- */
+#screen-results { text-align: center; align-items: center; }
+#results-title { font-size: 2rem; font-weight: 700; }
+.results-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.1rem;
+    width: 100%;
+    display: flex; flex-direction: column; gap: .55rem;
+}
+.results-box .r-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 500; }
+.results-box .r-row b { font-weight: 700; }
+#record-msg { font-size: 1.15rem; font-weight: 600; min-height: 1.5rem; }
+#record-msg.new-rec { color: var(--forma-orange); animation: flamePulse 1s ease infinite; }
+#duel-result { width: 100%; display: flex; flex-direction: column; gap: .55rem; }
+.duel-row {
+    background: var(--card); border-radius: 16px; box-shadow: var(--shadow);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .8rem 1rem; font-size: 1.2rem; font-weight: 600;
+}
+.duel-row.winner { border: 3px solid var(--star); }
+.results-buttons { display: flex; flex-direction: column; gap: .6rem; width: 100%; }
+
+/* ---------- Recordes ---------- */
+#screen-records h2 { text-align: center; font-size: 1.6rem; }
+.records-pills { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.records-pills button {
+    font-family: inherit; font-size: .85rem; font-weight: 600;
+    padding: .4rem .7rem; border-radius: 999px;
+    border: 2px solid var(--ink); background: var(--card); color: var(--ink);
+    cursor: pointer;
+}
+.records-pills button.active { background: var(--ink); color: #fff; }
+.records-box { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
+#personal-best { font-size: 1.1rem; font-weight: 600; text-align: center; margin-bottom: .6rem; }
+#leaderboard-list { list-style: none; }
+#leaderboard-list li {
+    display: flex; justify-content: space-between;
+    padding: .5rem .2rem;
+    border-bottom: 1px solid rgba(43,43,43,.1);
+    font-size: 1rem; font-weight: 500;
+}
+#leaderboard-list li:last-child { border-bottom: none; }
+
+/* ---------- Modal de definições ---------- */
+.modal {
+    position: fixed; inset: 0;
+    background: rgba(43,43,43,.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 80;
+    padding: 1rem;
+}
+.modal-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    width: 100%; max-width: 420px;
+    display: flex; flex-direction: column; gap: .9rem;
+    max-height: 90vh; overflow-y: auto;
+}
+.modal-box h2 { text-align: center; font-size: 1.4rem; }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+.set-row .set-label { font-weight: 600; font-size: 1.05rem; }
+.set-row .set-info { font-size: .8rem; color: var(--ink-soft); font-weight: 400; display: block; }
+.switch { position: relative; width: 54px; height: 30px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .knob {
+    position: absolute; inset: 0;
+    background: rgba(43,43,43,.2);
+    border-radius: 999px; cursor: pointer; transition: .25s;
+}
+.switch .knob:before {
+    content: "";
+    position: absolute; width: 22px; height: 22px;
+    left: 4px; top: 4px;
+    background: #fff; border-radius: 50%;
+    transition: .25s;
+}
+.switch input:checked + .knob { background: var(--forma-blue); }
+.switch input:checked + .knob:before { transform: translateX(24px); }
+
+/* ---------- Duelo (setup) ---------- */
+#screen-duel { text-align: center; }
+#screen-duel h2 { font-size: 1.6rem; }
+#screen-duel input {
+    width: 100%; padding: .8rem;
+    font-family: inherit; font-size: 1.05rem; font-weight: 500; text-align: center;
+    border: 3px solid var(--ink); border-radius: 16px;
+    background: var(--card); color: var(--ink);
+}
+
+/* ---------- Mascote Formi ---------- */
+#mascot {
+    position: fixed;
+    right: 10px; bottom: 10px;
+    width: 84px; height: 96px;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+#mascot svg { width: 100%; height: 100%; overflow: visible; }
+#mascot.jump { animation: mascotJump .55s ease; }
+@keyframes mascotJump {
+    0%,100% { transform: translateY(0); }
+    35% { transform: translateY(-16px) rotate(-4deg); }
+    60% { transform: translateY(0); }
+    78% { transform: translateY(-7px); }
+}
+#mascot.celebrating { animation: mascotJump .55s ease infinite; }
+
+/* ---------- Confetti ---------- */
+#confetti {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 70;
+    width: 100vw; height: 100vh;
+}
+
+/* ---------- pequenos ecrãs ---------- */
+@media (max-width: 380px) {
+    .logo { font-size: 2.7rem; }
+    .logo canvas { width: 42px; height: 42px; }
+    #question-text { font-size: 1.35rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+    <!-- ═══════════ ECRÃ INICIAL ═══════════ -->
+    <section id="screen-home" class="screen active">
+        <div class="home-top">
+            <label class="toggle-switch" title="PT / EN">
+                <input type="checkbox" id="lang-toggle">
+                <span class="slider"></span>
+            </label>
+            <div class="spacer"></div>
+            <button id="btn-records" class="btn-round" title="Recordes">🏆</button>
+            <button id="btn-settings" class="btn-round" title="Definições">⚙️</button>
+        </div>
+        <div id="logo-home" class="logo"></div>
+        <p id="tagline" class="tagline"></p>
+        <input type="text" id="player-name" maxlength="15" autocomplete="off">
+        <div class="age-block">
+            <h3 id="age-label"></h3>
+            <div class="age-pills" id="age-pills">
+                <button class="age-pill" data-age="4-5">4–5</button>
+                <button class="age-pill active" data-age="6-7">6–7</button>
+                <button class="age-pill" data-age="8-10">8–10</button>
+            </div>
+        </div>
+        <div class="mode-cards" id="mode-cards"></div>
+    </section>
+
+    <!-- ═══════════ SETUP DO DUELO ═══════════ -->
+    <section id="screen-duel" class="screen">
+        <h2 id="duel-title"></h2>
+        <input type="text" id="duel-p1" maxlength="12" autocomplete="off">
+        <input type="text" id="duel-p2" maxlength="12" autocomplete="off">
+        <button id="btn-duel-start" class="btn-fat"></button>
+        <button id="btn-duel-back" class="btn-fat secondary"></button>
+    </section>
+
+    <!-- ═══════════ ECRÃ DE JOGO ═══════════ -->
+    <section id="screen-game" class="screen">
+        <header class="game-header">
+            <button id="btn-quit" title="Sair">✕</button>
+            <div id="mode-label"></div>
+            <div id="streak-badge" class="hidden"></div>
+            <div id="round-label"></div>
+        </header>
+        <div id="duel-banner" class="hidden"></div>
+        <div class="timebar-wrap">
+            <div id="timebar-fill"></div>
+            <div id="penalty-float" class="penalty-float">+3s</div>
+        </div>
+        <div class="question-card" id="question-card">
+            <button id="btn-speak" class="btn-round" title="Ouvir">🔊</button>
+            <p id="question-text"></p>
+        </div>
+        <div id="stroop-hint" class="hidden"></div>
+        <div id="board" class="board"></div>
+        <div id="answer-area">
+            <button id="btn-confirm" class="btn-fat hidden"></button>
+            <div id="number-pad" class="number-pad hidden"></div>
+            <div id="vf-wrap" class="vf-wrap hidden">
+                <button id="btn-true" class="btn-fat blue"></button>
+                <button id="btn-false" class="btn-fat"></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════ RESULTADOS ═══════════ -->
+    <section id="screen-results" class="screen">
+        <h2 id="results-title"></h2>
+        <div class="results-box" id="results-stats"></div>
+        <div id="duel-result" class="hidden"></div>
+        <p id="record-msg"></p>
+        <div class="results-buttons">
+            <button id="btn-again" class="btn-fat"></button>
+            <button id="btn-results-records" class="btn-fat secondary"></button>
+            <button id="btn-results-home" class="btn-fat secondary"></button>
+        </div>
+    </section>
+
+    <!-- ═══════════ RECORDES ═══════════ -->
+    <section id="screen-records" class="screen">
+        <h2 id="records-title"></h2>
+        <div class="records-pills" id="records-mode-pills"></div>
+        <div class="records-box">
+            <div id="personal-best"></div>
+            <ol id="leaderboard-list"></ol>
+        </div>
+        <button id="btn-records-back" class="btn-fat secondary"></button>
+    </section>
+
+</div>
+
+<!-- Overlay de estrelas entre rondas -->
+<div id="burst"></div>
+
+<!-- Mascote Formi -->
+<div id="mascot">
+    <svg viewBox="0 0 120 140">
+        <text id="formi-zzz" x="88" y="26" font-size="20" font-weight="700" fill="#6B6B6B" opacity="0">Zzz</text>
+        <path id="formi-body" fill="#FFB703" stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round"></path>
+        <g id="formi-eyes">
+            <ellipse id="formi-eye-l" cx="47" cy="72" rx="6" ry="8" fill="#2B2B2B"></ellipse>
+            <ellipse id="formi-eye-r" cx="73" cy="72" rx="6" ry="8" fill="#2B2B2B"></ellipse>
+        </g>
+        <path id="formi-mouth" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"></path>
+    </svg>
+</div>
+
+<!-- Confetti -->
+<canvas id="confetti"></canvas>
+
+<!-- Modal de definições -->
+<div id="settings-modal" class="modal hidden">
+    <div class="modal-box">
+        <h2 id="settings-title"></h2>
+        <div class="set-row">
+            <span class="set-label" id="lbl-sound"></span>
+            <label class="switch"><input type="checkbox" id="set-sound"><span class="knob"></span></label>
+        </div>
+        <div class="set-row">
+            <span class="set-label" id="lbl-stroop"><span></span><span class="set-info" id="info-stroop"></span></span>
+            <label class="switch"><input type="checkbox" id="set-stroop"><span class="knob"></span></label>
+        </div>
+        <div class="set-row">
+            <span class="set-label" id="lbl-listen"><span></span><span class="set-info" id="info-listen"></span></span>
+            <label class="switch"><input type="checkbox" id="set-listen"><span class="knob"></span></label>
+        </div>
+        <div class="set-row" id="row-sprintpro">
+            <span class="set-label" id="lbl-sprintpro"></span>
+            <label class="switch"><input type="checkbox" id="set-sprintpro"><span class="knob"></span></label>
+        </div>
+        <button id="btn-settings-close" class="btn-fat"></button>
+    </div>
+</div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: I18N — todas as strings da UI em PT-PT e EN.
+   Zero strings hardcoded fora deste objeto.
+   ════════════════════════════════════════════════════════════ */
+const I18N = {
+    pt: {
+        tagline: 'Vê depressa. Pensa primeiro.',
+        namePlaceholder: 'O teu nome',
+        anon: 'Anónimo',
+        ageLabel: 'Idade',
+        modes: {
+            classic: { icon: '🎯', name: 'Clássico',           desc: '10 rondas, cada vez mais difíceis' },
+            sprint:  { icon: '⚡', name: 'Sprint 60s',          desc: 'Responde ao máximo em 60 segundos' },
+            intruder:{ icon: '🔍', name: 'O Intruso',           desc: 'Encontra a forma que não pertence' },
+            tf:      { icon: '⚖️', name: 'Verdadeiro ou Falso', desc: 'A afirmação está certa?' },
+            memory:  { icon: '🧠', name: 'Memória Relâmpago',   desc: 'Memoriza a grelha e responde' },
+            duel:    { icon: '⚔️', name: 'Duelo',               desc: '2 jogadores, quem ganha mais estrelas?' }
+        },
+        settings: 'Definições',
+        sound: 'Som 🔔',
+        stroop: 'Modo Stroop 🧠',
+        stroopInfo: 'As palavras de cor podem estar pintadas de outra cor. Conta o significado, não a tinta!',
+        listenOnly: 'Só Ouvir 🎧',
+        listenOnlyInfo: 'A pergunta não aparece escrita — só o áudio.',
+        sprintPro: 'Sprint Pro (grelha 4×4)',
+        close: 'Fechar',
+        records: 'Recordes',
+        personalBest: 'Recorde pessoal',
+        noPersonalBest: 'Ainda sem recorde pessoal.',
+        noRecords: 'Ainda não há recordes. Sê o primeiro!',
+        round: 'Ronda',
+        turnOf: 'Vez de',
+        confirm: 'Confirmar ✓',
+        trueBtn: '✓ VERDADEIRO',
+        falseBtn: '✗ FALSO',
+        memorize: '👀 Memoriza as formas…',
+        intruderQ: [{ t: 'Encontra a forma que ', k: 'p' }, { t: 'NÃO', k: 'not' }, { t: ' pertence!', k: 'p' }],
+        listenTap: '🎧 Carrega no altifalante para ouvir a pergunta',
+        resultsTitle: 'Fim do jogo!',
+        totalStars: 'Estrelas',
+        bestStreak: 'Melhor sequência',
+        totalTime: 'Tempo',
+        score: 'Pontos',
+        answers: 'Respostas certas',
+        newRecord: '⭐ Novo recorde pessoal!',
+        firstRecord: '⭐ Primeiro recorde guardado!',
+        recordTimeDiff: (s) => `Faltaram ${s}s para o teu melhor!`,
+        recordStarsDiff: (n) => `O teu recorde é ${n} ★ — continua a tentar!`,
+        recordScoreDiff: (n) => `Faltaram ${n} pontos para o teu recorde!`,
+        playAgain: 'Jogar outra vez',
+        home: 'Início',
+        back: 'Voltar',
+        duelTitle: '⚔️ Duelo — 2 jogadores',
+        player1: 'Jogador 1',
+        player2: 'Jogador 2',
+        startDuel: 'Começar duelo',
+        winner: '🏆 Vencedor',
+        tie: '🤝 Empate!',
+        stroopHint: '🧠 Atenção: conta o SIGNIFICADO da palavra, não a cor da tinta!',
+        speakTitle: 'Ouvir a pergunta',
+        quitTitle: 'Sair do jogo',
+        settingsTitle: 'Definições',
+        recordsFmt: {
+            stars: (e) => `${e.stars} ★ · ${e.time}s`,
+            score: (e) => `${e.score} pts`
+        }
+    },
+    en: {
+        tagline: 'See fast. Think first.',
+        namePlaceholder: 'Your name',
+        anon: 'Anonymous',
+        ageLabel: 'Age',
+        modes: {
+            classic: { icon: '🎯', name: 'Classic',        desc: '10 rounds, harder and harder' },
+            sprint:  { icon: '⚡', name: 'Sprint 60s',      desc: 'Answer as many as you can in 60 seconds' },
+            intruder:{ icon: '🔍', name: 'The Intruder',    desc: 'Find the shape that does not belong' },
+            tf:      { icon: '⚖️', name: 'True or False',   desc: 'Is the statement right?' },
+            memory:  { icon: '🧠', name: 'Flash Memory',    desc: 'Memorize the grid and answer' },
+            duel:    { icon: '⚔️', name: 'Duel',            desc: '2 players, who earns more stars?' }
+        },
+        settings: 'Settings',
+        sound: 'Sound 🔔',
+        stroop: 'Stroop Mode 🧠',
+        stroopInfo: 'Color words may be painted a different color. Count the meaning, not the ink!',
+        listenOnly: 'Listen Only 🎧',
+        listenOnlyInfo: 'The question is not written — audio only.',
+        sprintPro: 'Sprint Pro (4×4 grid)',
+        close: 'Close',
+        records: 'Records',
+        personalBest: 'Personal best',
+        noPersonalBest: 'No personal best yet.',
+        noRecords: 'No records yet. Be the first!',
+        round: 'Round',
+        turnOf: 'Turn of',
+        confirm: 'Confirm ✓',
+        trueBtn: '✓ TRUE',
+        falseBtn: '✗ FALSE',
+        memorize: '👀 Memorize the shapes…',
+        intruderQ: [{ t: 'Find the shape that does ', k: 'p' }, { t: 'NOT', k: 'not' }, { t: ' belong!', k: 'p' }],
+        listenTap: '🎧 Tap the speaker to hear the question',
+        resultsTitle: 'Game over!',
+        totalStars: 'Stars',
+        bestStreak: 'Best streak',
+        totalTime: 'Time',
+        score: 'Points',
+        answers: 'Correct answers',
+        newRecord: '⭐ New personal best!',
+        firstRecord: '⭐ First record saved!',
+        recordTimeDiff: (s) => `You were ${s}s away from your best!`,
+        recordStarsDiff: (n) => `Your record is ${n} ★ — keep trying!`,
+        recordScoreDiff: (n) => `You were ${n} points from your record!`,
+        playAgain: 'Play again',
+        home: 'Home',
+        back: 'Back',
+        duelTitle: '⚔️ Duel — 2 players',
+        player1: 'Player 1',
+        player2: 'Player 2',
+        startDuel: 'Start duel',
+        winner: '🏆 Winner',
+        tie: '🤝 Tie!',
+        stroopHint: '🧠 Careful: count the MEANING of the word, not the ink color!',
+        speakTitle: 'Hear the question',
+        quitTitle: 'Quit game',
+        settingsTitle: 'Settings',
+        recordsFmt: {
+            stars: (e) => `${e.stars} ★ · ${e.time}s`,
+            score: (e) => `${e.score} pts`
+        }
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   DEFINIÇÕES DE CONTEÚDO — formas, cores e padrões.
+   Cada forma tem género e plural em PT para concordância
+   gramatical correta nas perguntas geradas.
+   ════════════════════════════════════════════════════════════ */
+const SHAPE_DEFS = {
+    circulo:  { pt: { s: 'círculo',   p: 'círculos',   g: 'm' }, en: { s: 'circle',   p: 'circles' } },
+    quadrado: { pt: { s: 'quadrado',  p: 'quadrados',  g: 'm' }, en: { s: 'square',   p: 'squares' } },
+    triangulo:{ pt: { s: 'triângulo', p: 'triângulos', g: 'm' }, en: { s: 'triangle', p: 'triangles' } },
+    estrela:  { pt: { s: 'estrela',   p: 'estrelas',   g: 'f' }, en: { s: 'star',     p: 'stars' } },
+    coracao:  { pt: { s: 'coração',   p: 'corações',   g: 'm' }, en: { s: 'heart',    p: 'hearts' } },
+    losango:  { pt: { s: 'losango',   p: 'losangos',   g: 'm' }, en: { s: 'diamond',  p: 'diamonds' } },
+    pentagono:{ pt: { s: 'pentágono', p: 'pentágonos', g: 'm' }, en: { s: 'pentagon', p: 'pentagons' } },
+    hexagono: { pt: { s: 'hexágono',  p: 'hexágonos',  g: 'm' }, en: { s: 'hexagon',  p: 'hexagons' } }
+};
+
+const COLOR_DEFS = {
+    vermelho: { hex: '#E63946', pt: { m: 'vermelho', f: 'vermelha', mp: 'vermelhos', fp: 'vermelhas' }, en: 'red' },
+    amarelo:  { hex: '#FFB703', pt: { m: 'amarelo',  f: 'amarela',  mp: 'amarelos',  fp: 'amarelas'  }, en: 'yellow' },
+    azul:     { hex: '#3A86FF', pt: { m: 'azul',     f: 'azul',     mp: 'azuis',     fp: 'azuis'     }, en: 'blue' },
+    branco:   { hex: '#FFFFFF', pt: { m: 'branco',   f: 'branca',   mp: 'brancos',   fp: 'brancas'   }, en: 'white' },
+    preto:    { hex: '#2B2B2B', pt: { m: 'preto',    f: 'preta',    mp: 'pretos',    fp: 'pretas'    }, en: 'black' },
+    verde:    { hex: '#2EC4B6', pt: { m: 'verde',    f: 'verde',    mp: 'verdes',    fp: 'verdes'    }, en: 'green' },
+    laranja:  { hex: '#FB8500', pt: { m: 'laranja',  f: 'laranja',  mp: 'laranja',   fp: 'laranja'   }, en: 'orange' },
+    roxo:     { hex: '#8338EC', pt: { m: 'roxo',     f: 'roxa',     mp: 'roxos',     fp: 'roxas'     }, en: 'purple' }
+};
+
+const PATTERN_DEFS = {
+    solido:    { pt: 'sólido',     en: 'solid' },
+    vazio:     { pt: 'vazio',      en: 'empty' },
+    listrado:  { pt: 'listrado',   en: 'striped' },
+    pontilhado:{ pt: 'pontilhado', en: 'dotted' },
+    xadrez:    { pt: 'xadrez',     en: 'checkered' }
+};
+
+/* Configuração por faixa etária (secção 6 da spec) */
+const AGE_CONF = {
+    '4-5': {
+        grid: 2,           // 2×2
+        shapes: ['circulo', 'quadrado', 'triangulo', 'estrela', 'coracao'],
+        colors: ['vermelho', 'amarelo', 'azul', 'preto', 'branco'],
+        patterns: ['solido', 'vazio'],
+        maxLevel: 1,
+        timeMult: 2,
+        maxTargets: 3,
+        stroopAllowed: false
+    },
+    '6-7': {
+        grid: 3,
+        shapes: ['circulo', 'quadrado', 'triangulo', 'estrela', 'coracao', 'losango'],
+        colors: ['vermelho', 'amarelo', 'azul', 'preto', 'branco'],
+        patterns: ['solido', 'vazio', 'listrado', 'pontilhado', 'xadrez'],
+        maxLevel: 3,
+        timeMult: 1.4,
+        maxTargets: 6,
+        stroopAllowed: true
+    },
+    '8-10': {
+        grid: 3,
+        shapes: ['circulo', 'quadrado', 'triangulo', 'estrela', 'coracao', 'losango', 'pentagono', 'hexagono'],
+        colors: ['vermelho', 'amarelo', 'azul', 'preto', 'branco', 'verde', 'laranja', 'roxo'],
+        patterns: ['solido', 'vazio', 'listrado', 'pontilhado', 'xadrez'],
+        maxLevel: 4,
+        timeMult: 1,
+        maxTargets: 6,
+        stroopAllowed: true,
+        sprintProGrid: 4
+    }
+};
+
+/* Orçamento de tempo por nível (segundos, antes do multiplicador de idade) */
+const LEVEL_BUDGET = { 1: 20, 2: 25, 3: 32, 4: 40 };
+const FAST_FRACTION = 0.4;      // 3★ se tempo <= 40% do orçamento e 0 erros
+const PENALTY_S = 3;            // +3s por erro
+const SPRINT_TOTAL_S = 60;
+const SPRINT_PENALTY_S = 5;
+
+const CONTENT_HEXES = ['#E63946', '#FFB703', '#3A86FF', '#2B2B2B', '#2EC4B6', '#FB8500', '#8338EC'];
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: State — todo o estado num único objeto central.
+   ════════════════════════════════════════════════════════════ */
+const State = {
+    lang: 'pt',
+    settings: { sound: true, stroop: true, listenOnly: false, sprintPro: false, age: '6-7' },
+    playerName: '',
+    stroopHintShown: false,
+    game: null   // estado da partida em curso (criado por Game.start)
+};
+
+function T() { return I18N[State.lang]; }
+function ageConf() { return AGE_CONF[State.settings.age]; }
+
+/* Utilidades */
+const rnd = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[rnd(arr.length)];
+const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const $ = (id) => document.getElementById(id);
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Storage — localStorage com try/catch.
+   (Corrige o bug da v1: gravava-se newScore em vez do array
+   completo — aqui grava-se sempre o objeto de dados inteiro.)
+   ════════════════════════════════════════════════════════════ */
+const Storage = {
+    KEY: 'forma2:data',
+    data: { settings: null, name: '', records: {}, leaderboards: {} },
+
+    load() {
+        try {
+            const raw = localStorage.getItem(this.KEY);
+            if (raw) this.data = Object.assign(this.data, JSON.parse(raw));
+        } catch (e) { /* localStorage indisponível: joga-se sem persistência */ }
+        if (this.data.settings) Object.assign(State.settings, this.data.settings);
+        if (this.data.name) State.playerName = this.data.name;
+    },
+
+    persist() {
+        this.data.settings = State.settings;
+        this.data.name = State.playerName;
+        try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* ignora */ }
+    },
+
+    /* Recorde pessoal por modo (métrica principal) */
+    getRecord(mode) { return this.data.records[mode] || null; },
+    setRecord(mode, rec) { this.data.records[mode] = rec; this.persist(); },
+
+    /* Leaderboard por modo (secundário) — grava sempre o ARRAY completo */
+    getBoard(mode) { return this.data.leaderboards[mode] || []; },
+    addToBoard(mode, entry) {
+        const board = this.getBoard(mode);
+        board.push(entry);
+        board.sort((a, b) => (b.stars ?? b.score ?? 0) - (a.stars ?? a.score ?? 0) || (a.time ?? 0) - (b.time ?? 0));
+        this.data.leaderboards[mode] = board.slice(0, 10);
+        this.persist();
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: AudioFX — sons curtos e suaves via Web Audio API.
+   Sem ficheiros externos. Contexto criado no 1.º toque.
+   ════════════════════════════════════════════════════════════ */
+const AudioFX = {
+    ctx: null,
+
+    ensure() {
+        if (!State.settings.sound) return null;
+        try {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return this.ctx;
+        } catch (e) { return null; }
+    },
+
+    tone(freq, dur, delay = 0, type = 'sine', vol = 0.18) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+    },
+
+    correct() { this.tone(523, 0.14); this.tone(784, 0.2, 0.1); },                       // nota ascendente
+    wrong()   { this.tone(165, 0.25, 0, 'triangle', 0.14); },                            // grave curta, suave
+    star(i = 0) { this.tone(880 + i * 160, 0.16, 0, 'sine', 0.15); },
+    streak()  { [660, 880, 1100].forEach((f, i) => this.tone(f, 0.1, i * 0.07)); },
+    pop()     { this.tone(440, 0.07, 0, 'sine', 0.1); },
+    flip()    { this.tone(300, 0.08, 0, 'triangle', 0.08); },
+    tick()    { this.tone(1000, 0.04, 0, 'sine', 0.06); },
+    fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, i * 0.13)); }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Speech — texto-para-voz via Web Speech API.
+   Voz pt-PT quando disponível; fallback silencioso.
+   ════════════════════════════════════════════════════════════ */
+const Speech = {
+    voices: [],
+
+    init() {
+        if (!('speechSynthesis' in window)) return;
+        const load = () => { this.voices = speechSynthesis.getVoices(); };
+        load();
+        speechSynthesis.onvoiceschanged = load;
+    },
+
+    pickVoice() {
+        const want = State.lang === 'pt' ? ['pt-PT', 'pt'] : ['en-GB', 'en-US', 'en'];
+        for (const pref of want) {
+            const v = this.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(pref.toLowerCase()));
+            if (v) return v;
+        }
+        return null;
+    },
+
+    speak(text) {
+        if (!('speechSynthesis' in window) || !text) return;
+        try {
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = State.lang === 'pt' ? 'pt-PT' : 'en-US';
+            const v = this.pickVoice();
+            if (v) u.voice = v;
+            u.rate = 0.92;
+            speechSynthesis.speak(u);
+        } catch (e) { /* fallback silencioso */ }
+    },
+
+    stop() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+};
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Renderer — desenho das formas em canvas.
+   Estilo "sticker": contorno preto grosso, assinatura visual.
+   Novas formas v2: estrela, coração, losango.
+   ════════════════════════════════════════════════════════════ */
+const Renderer = {
+    drawShape(ctx, cell, w, h) {
+        const { shape, color, pattern } = cell;
+        const cx = w / 2, cy = h / 2, s = w * 0.34;
+        ctx.save();
+        ctx.strokeStyle = '#2B2B2B';
+        ctx.lineWidth = Math.max(5, w * 0.033);
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = COLOR_DEFS[color] ? COLOR_DEFS[color].hex : '#2B2B2B';
+        ctx.beginPath();
+        this.tracePath(ctx, shape, cx, cy, s);
+
+        if (pattern === 'solido') ctx.fill();
+        ctx.stroke();
+        if (pattern === 'listrado') this.stripes(ctx, w, h);
+        else if (pattern === 'pontilhado') this.dots(ctx, w, h);
+        else if (pattern === 'xadrez') this.checkers(ctx, w, h);
+        ctx.restore();
+    },
+
+    tracePath(ctx, shape, cx, cy, s) {
+        switch (shape) {
+            case 'circulo':
+                ctx.arc(cx, cy, s, 0, Math.PI * 2);
+                break;
+            case 'quadrado':
+                ctx.rect(cx - s, cy - s, s * 2, s * 2);
+                break;
+            case 'triangulo':
+                ctx.moveTo(cx, cy - s);
+                ctx.lineTo(cx - s, cy + s * 0.75);
+                ctx.lineTo(cx + s, cy + s * 0.75);
+                ctx.closePath();
+                break;
+            case 'losango':
+                ctx.moveTo(cx, cy - s * 1.15);
+                ctx.lineTo(cx + s * 0.75, cy);
+                ctx.lineTo(cx, cy + s * 1.15);
+                ctx.lineTo(cx - s * 0.75, cy);
+                ctx.closePath();
+                break;
+            case 'estrela': {
+                for (let i = 0; i < 10; i++) {
+                    const r = i % 2 === 0 ? s * 1.15 : s * 0.5;
+                    const a = -Math.PI / 2 + i * Math.PI / 5;
+                    ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+                }
+                ctx.closePath();
+                break;
+            }
+            case 'coracao': {
+                const k = s * 1.05;
+                ctx.moveTo(cx, cy + k * 0.85);
+                ctx.bezierCurveTo(cx - k * 1.5, cy - k * 0.1, cx - k * 0.85, cy - k * 1.1, cx, cy - k * 0.35);
+                ctx.bezierCurveTo(cx + k * 0.85, cy - k * 1.1, cx + k * 1.5, cy - k * 0.1, cx, cy + k * 0.85);
+                ctx.closePath();
+                break;
+            }
+            case 'pentagono':
+                for (let i = 0; i < 5; i++) {
+                    const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+                    ctx.lineTo(cx + s * Math.cos(a), cy + s * Math.sin(a));
+                }
+                ctx.closePath();
+                break;
+            case 'hexagono':
+                for (let i = 0; i < 6; i++) {
+                    const a = i * Math.PI / 3;
+                    ctx.lineTo(cx + s * Math.cos(a), cy + s * Math.sin(a));
+                }
+                ctx.closePath();
+                break;
+        }
+    },
+
+    stripes(ctx, w, h) {
+        ctx.save(); ctx.clip();
+        ctx.lineWidth = w * 0.025;
+        ctx.strokeStyle = ctx.fillStyle;
+        for (let i = -w; i < w; i += w * 0.09) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i + h, h);
+            ctx.stroke();
+        }
+        ctx.restore();
+    },
+
+    dots(ctx, w, h) {
+        ctx.save(); ctx.clip();
+        const step = w * 0.11;
+        for (let y = step / 2; y < h; y += step)
+            for (let x = step / 2; x < w; x += step) {
+                ctx.beginPath();
+                ctx.arc(x, y, w * 0.02, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        ctx.restore();
+    },
+
+    checkers(ctx, w, h) {
+        ctx.save(); ctx.clip();
+        const sq = w * 0.11;
+        for (let y = 0; y < h; y += sq)
+            for (let x = 0; x < w; x += sq)
+                if (((x / sq) + (y / sq)) % 2 === 0) ctx.fillRect(x, y, sq, sq);
+        ctx.restore();
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Board — geração e apresentação do tabuleiro.
+   Regra herdada da v1: branco ⇔ padrão vazio (uma forma
+   "branca" é uma forma só com contorno).
+   ════════════════════════════════════════════════════════════ */
+const Board = {
+    onTap: null,   // callback definido pelo modo de jogo ativo
+
+    randomCell(conf) {
+        const shape = pick(conf.shapes);
+        let color = pick(conf.colors);
+        let pattern = pick(conf.patterns);
+        if (color === 'branco') pattern = 'vazio';
+        if (pattern === 'vazio') color = 'branco';
+        return { shape, color, pattern };
+    },
+
+    generate(conf, gridCols) {
+        const n = gridCols * gridCols;
+        const cells = [];
+        for (let i = 0; i < n; i++) cells.push(this.randomCell(conf));
+        return cells;
+    },
+
+    render(board, gridCols, { selectable = false } = {}) {
+        const el = $('board');
+        el.innerHTML = '';
+        el.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+        board.forEach((cell, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'cell' + (selectable ? ' selectable' : '');
+            btn.dataset.index = i;
+            const canvas = document.createElement('canvas');
+            canvas.width = 200; canvas.height = 200;
+            Renderer.drawShape(canvas.getContext('2d'), cell, 200, 200);
+            const cover = document.createElement('div');
+            cover.className = 'cover';
+            cover.textContent = '❓';
+            btn.appendChild(canvas);
+            btn.appendChild(cover);
+            btn.addEventListener('click', () => { if (Board.onTap) Board.onTap(i); });
+            el.appendChild(btn);
+        });
+    },
+
+    cellEl(i) { return $('board').querySelector(`.cell[data-index='${i}']`); },
+
+    setSelectable(on) {
+        $('board').querySelectorAll('.cell').forEach(c => c.classList.toggle('selectable', on));
+    },
+
+    markSelected(i, on) { this.cellEl(i).classList.toggle('selected', on); },
+
+    clearSelection() {
+        $('board').querySelectorAll('.cell.selected').forEach(c => c.classList.remove('selected'));
+    },
+
+    pop(i, delay = 0) {
+        const el = this.cellEl(i);
+        setTimeout(() => {
+            el.classList.remove('pop'); void el.offsetWidth;
+            el.classList.add('pop');
+            AudioFX.pop();
+        }, delay);
+    },
+
+    errFlash(i) {
+        const el = this.cellEl(i);
+        el.classList.remove('err'); void el.offsetWidth;
+        el.classList.add('err');
+    },
+
+    coverAll(on) {
+        $('board').querySelectorAll('.cell').forEach(c => c.classList.toggle('covered', on));
+        if (on) AudioFX.flip();
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: QuestionEngine — gerador local de perguntas por
+   templates (substitui por completo a API Gemini da v1).
+
+   Cada pergunta é um PREDICADO estruturado avaliado contra o
+   tabuleiro — a resposta certa é sempre CALCULADA, nunca
+   escrita à mão.
+
+   Níveis:  N1 uma condição · N2 duas condições (E) ·
+            N3 negação · N4 lógica composta (OU / E+NÃO)
+
+   Regras de qualidade:
+   - resposta nunca é 0 nem "todas as formas";
+   - "selecionar": 1..maxTargets alvos;
+   - nunca repete a pergunta da ronda anterior (assinatura).
+   ════════════════════════════════════════════════════════════ */
+const QuestionEngine = {
+    lastSig: null,
+
+    evalPred(p, cell) {
+        switch (p.op) {
+            case 'attr': return cell[p.key] === p.value;
+            case 'not':  return !this.evalPred(p.a, cell);
+            case 'and':  return this.evalPred(p.a, cell) && this.evalPred(p.b, cell);
+            case 'or':   return this.evalPred(p.a, cell) || this.evalPred(p.b, cell);
+        }
+        return false;
+    },
+
+    matches(pred, board) {
+        return board.map((c, i) => this.evalPred(pred, c) ? i : -1).filter(i => i >= 0);
+    },
+
+    /* ---- construção de predicados por nível ---- */
+    attrOfRandomCell(board, key) {
+        return { op: 'attr', key, value: pick(board)[key] };
+    },
+
+    buildPredicate(level, board, conf) {
+        const keys = ['shape', 'shape', 'color', 'color'];
+        if (conf.patterns.length > 2) keys.push('pattern');
+        switch (level) {
+            case 1:
+                return this.attrOfRandomCell(board, pick(keys));
+            case 2: {
+                const cell = pick(board);
+                const combos = [['shape', 'color']];
+                if (conf.patterns.length > 2 && cell.pattern !== 'vazio') {
+                    combos.push(['shape', 'pattern'], ['color', 'pattern']);
+                }
+                const [k1, k2] = pick(combos);
+                return { op: 'and', a: { op: 'attr', key: k1, value: cell[k1] }, b: { op: 'attr', key: k2, value: cell[k2] } };
+            }
+            case 3:
+                return { op: 'not', a: this.attrOfRandomCell(board, pick(keys)) };
+            case 4: {
+                if (Math.random() < 0.5) {
+                    // OU: cor OU forma (valores de células distintas para variedade)
+                    const c1 = pick(board), c2 = pick(board);
+                    return {
+                        op: 'or',
+                        a: { op: 'attr', key: 'color', value: c1.color },
+                        b: { op: 'attr', key: 'shape', value: c2.shape }
+                    };
+                }
+                // E + NÃO: "os X que NÃO são <cor>"
+                const cell = pick(board);
+                const other = pick(conf.colors.filter(c => c !== cell.color));
+                return {
+                    op: 'and',
+                    a: { op: 'attr', key: 'shape', value: cell.shape },
+                    b: { op: 'not', a: { op: 'attr', key: 'color', value: other } }
+                };
+            }
+        }
+    },
+
+    signature(pred, type) { return type + ':' + JSON.stringify(pred); },
+
+    /* Gera tabuleiro + pergunta válidos. Sempre síncrono e
+       instantâneo — sem esperas nem ecrãs de loading. */
+    makeRound({ level, type = 'any', conf, gridCols, pastTense = false }) {
+        const n = gridCols * gridCols;
+        for (let boardTry = 0; boardTry < 30; boardTry++) {
+            const board = Board.generate(conf, gridCols);
+            for (let qTry = 0; qTry < 40; qTry++) {
+                const qType = type === 'any' ? (Math.random() < 0.55 ? 'select' : 'count') : type;
+                const pred = this.buildPredicate(level, board, conf);
+                const idx = this.matches(pred, board);
+                const m = idx.length;
+                if (m < 1 || m > n - 1) continue;                       // nunca 0, nunca todas
+                if (qType === 'select' && m > conf.maxTargets) continue; // 1..maxTargets alvos
+                if (qType === 'count' && m > 9) continue;                // limite do teclado numérico
+                const sig = this.signature(pred, qType);
+                if (sig === this.lastSig) continue;                      // não repetir a anterior
+                this.lastSig = sig;
+                const segs = { pt: this.segments(pred, qType, 'pt', pastTense), en: this.segments(pred, qType, 'en', pastTense) };
+                return {
+                    board,
+                    question: {
+                        type: qType, level, predicate: pred,
+                        answerIndices: idx, answerCount: m,
+                        segments: segs,
+                        mentionsShape: this.firstShape(pred),
+                        usesColorWord: this.hasColorWord(pred)
+                    }
+                };
+            }
+        }
+        // fallback teórico (nunca deve acontecer): pergunta N1 sobre a 1.ª célula
+        const board = Board.generate(conf, gridCols);
+        const pred = { op: 'attr', key: 'shape', value: board[0].shape };
+        const idx = this.matches(pred, board);
+        return {
+            board,
+            question: {
+                type: 'count', level: 1, predicate: pred,
+                answerIndices: idx, answerCount: idx.length,
+                segments: { pt: this.segments(pred, 'count', 'pt', pastTense), en: this.segments(pred, 'count', 'en', pastTense) },
+                mentionsShape: board[0].shape, usesColorWord: false
+            }
+        };
+    },
+
+    firstShape(p) {
+        if (p.op === 'attr') return p.key === 'shape' ? p.value : null;
+        return this.firstShape(p.a) || (p.b ? this.firstShape(p.b) : null);
+    },
+
+    hasColorWord(p) {
+        if (p.op === 'attr') return p.key === 'color';
+        return this.hasColorWord(p.a) || (p.b ? this.hasColorWord(p.b) : false);
+    },
+
+    /* ---- templates de texto ----
+       Cada pergunta é uma lista de segmentos {t, k}:
+       k: 'p' texto plano · 'key' palavra-chave a negrito ·
+          'not' NÃO/NOT · 'or' OU/OR · 'color' palavra de cor
+          (recebe tinta trocada no modo Stroop)               */
+    seg(t, k = 'p', colorKey) { return colorKey ? { t, k, colorKey } : { t, k }; },
+
+    shapeSeg(key, lang) { return this.seg(SHAPE_DEFS[key][lang].p, 'key'); },
+
+    colorSeg(key, lang, gender = 'f', plural = true) {
+        if (lang === 'en') return this.seg(COLOR_DEFS[key].en, 'color', key);
+        const forms = COLOR_DEFS[key].pt;
+        const t = gender === 'f' ? (plural ? forms.fp : forms.f) : (plural ? forms.mp : forms.m);
+        return this.seg(t, 'color', key);
+    },
+
+    patSeg(key, lang) { return this.seg(PATTERN_DEFS[key][lang], 'key'); },
+
+    /* Sintagma nominal para condições positivas simples/compostas.
+       PT devolve também o género para concordância. */
+    nounPhrase(pred, lang) {
+        const S = (t, k, c) => this.seg(t, k, c);
+        if (pred.op === 'attr') {
+            if (pred.key === 'shape') {
+                const d = SHAPE_DEFS[pred.value][lang];
+                return { segs: [this.shapeSeg(pred.value, lang)], g: lang === 'pt' ? SHAPE_DEFS[pred.value].pt.g : 'm' };
+            }
+            if (pred.key === 'color') {
+                return lang === 'pt'
+                    ? { segs: [S('formas '), this.colorSeg(pred.value, 'pt', 'f', true)], g: 'f' }
+                    : { segs: [this.colorSeg(pred.value, 'en'), S(' shapes')], g: 'm' };
+            }
+            // pattern
+            return lang === 'pt'
+                ? { segs: [S('formas com padrão '), this.patSeg(pred.value, 'pt')], g: 'f' }
+                : { segs: [S('shapes with a '), this.patSeg(pred.value, 'en'), S(' pattern')], g: 'm' };
+        }
+        // and de dois attrs positivos
+        const a = pred.a, b = pred.b;
+        const byKey = {}; byKey[a.key] = a.value; byKey[b.key] = b.value;
+        if (byKey.shape && byKey.color) {
+            const g = SHAPE_DEFS[byKey.shape].pt.g;
+            return lang === 'pt'
+                ? { segs: [this.shapeSeg(byKey.shape, 'pt'), S(' '), this.colorSeg(byKey.color, 'pt', g, true)], g }
+                : { segs: [this.colorSeg(byKey.color, 'en'), S(' '), this.shapeSeg(byKey.shape, 'en')], g: 'm' };
+        }
+        if (byKey.shape && byKey.pattern) {
+            const g = SHAPE_DEFS[byKey.shape].pt.g;
+            return lang === 'pt'
+                ? { segs: [this.shapeSeg(byKey.shape, 'pt'), S(' com padrão '), this.patSeg(byKey.pattern, 'pt')], g }
+                : { segs: [this.shapeSeg(byKey.shape, 'en'), S(' with a '), this.patSeg(byKey.pattern, 'en'), S(' pattern')], g: 'm' };
+        }
+        // color + pattern
+        return lang === 'pt'
+            ? { segs: [S('formas '), this.colorSeg(byKey.color, 'pt', 'f', true), S(' com padrão '), this.patSeg(byKey.pattern, 'pt')], g: 'f' }
+            : { segs: [this.colorSeg(byKey.color, 'en'), S(' shapes with a '), this.patSeg(byKey.pattern, 'en'), S(' pattern')], g: 'm' };
+    },
+
+    /* Complemento "X" em "que NÃO são X" / "são A OU B" */
+    predComplement(attr, lang, gender = 'f') {
+        if (attr.key === 'shape') return [this.shapeSeg(attr.value, lang)];
+        if (attr.key === 'color') return [this.colorSeg(attr.value, lang, gender, true)];
+        return lang === 'pt'
+            ? [this.seg('padrão '), this.patSeg(attr.value, 'pt')]
+            : [this.seg('a '), this.patSeg(attr.value, 'en'), this.seg(' pattern')];
+    },
+
+    isPositiveNP(pred) {
+        if (pred.op === 'attr') return true;
+        return pred.op === 'and' && pred.a.op === 'attr' && pred.b.op === 'attr';
+    },
+
+    segments(pred, qType, lang, pastTense) {
+        const S = (t, k, c) => this.seg(t, k, c);
+        const NOT = lang === 'pt' ? S('NÃO', 'not') : S('NOT', 'not');
+        const OR = lang === 'pt' ? S('OU', 'or') : S('OR', 'or');
+
+        /* ---------- condições positivas (N1/N2) ---------- */
+        if (this.isPositiveNP(pred)) {
+            const np = this.nounPhrase(pred, lang);
+            if (qType === 'select') {
+                if (lang === 'pt') {
+                    const isShapeOnly = pred.op === 'attr' && pred.key === 'shape';
+                    const det = isShapeOnly
+                        ? (np.g === 'f' ? 'Clica em todas as ' : 'Clica em todos os ')
+                        : (pred.op === 'attr' ? 'Clica em todas as ' : (np.g === 'f' ? 'Clica nas ' : 'Clica nos '));
+                    return [S(det), ...np.segs, S('.')];
+                }
+                const det = pred.op === 'attr' ? 'Tap all the ' : 'Tap the ';
+                return [S(det), ...np.segs, S('.')];
+            }
+            // count
+            if (lang === 'pt') {
+                const det = np.g === 'f' ? 'Quantas ' : 'Quantos ';
+                const tail = pastTense ? ' estavam na grelha?' : ' há?';
+                return [S(det), ...np.segs, S(tail)];
+            }
+            const tail = pastTense ? ' were there?' : ' are there?';
+            return [S('How many '), ...np.segs, S(tail)];
+        }
+
+        /* ---------- negação (N3) ---------- */
+        if (pred.op === 'not') {
+            const attr = pred.a;
+            const isPat = attr.key === 'pattern';
+            const comp = this.predComplement(attr, lang, 'f');
+            if (lang === 'pt') {
+                const verb = isPat ? (pastTense ? 'tinham ' : 'têm ') : (pastTense ? 'eram ' : 'são ');
+                return qType === 'select'
+                    ? [S('Clica nas formas que '), NOT, S(' ' + (isPat ? 'têm ' : 'são ')), ...comp, S('.')]
+                    : [S('Quantas formas '), NOT, S(' ' + verb), ...comp, S('?')];
+            }
+            const verb = isPat ? (pastTense ? 'had ' : 'have ') : (pastTense ? 'were ' : 'are ');
+            const doVerb = isPat ? (pastTense ? 'did ' : 'do ') : '';
+            if (qType === 'select') {
+                return isPat
+                    ? [S('Tap the shapes that do '), NOT, S(' have '), ...comp, S('.')]
+                    : [S('Tap the shapes that are '), NOT, S(' '), ...comp, S('.')];
+            }
+            return isPat
+                ? [S('How many shapes '), S(doVerb), NOT, S(' have '), ...comp, S('?')]
+                : [S('How many shapes '), S(verb.replace(/ $/, ' ')), NOT, S(' '), ...comp, S('?')];
+        }
+
+        /* ---------- lógica composta (N4) ---------- */
+        if (pred.op === 'or') {
+            const compA = this.predComplement(pred.a, lang, 'f');
+            const compB = this.predComplement(pred.b, lang, 'f');
+            if (lang === 'pt') {
+                const verb = pastTense ? 'eram ' : 'são ';
+                return qType === 'select'
+                    ? [S('Clica nas formas que são '), ...compA, S(' '), OR, S(' '), ...compB, S('.')]
+                    : [S('Quantas formas ' + verb), ...compA, S(' '), OR, S(' '), ...compB, S('?')];
+            }
+            const verb = pastTense ? 'were ' : 'are ';
+            return qType === 'select'
+                ? [S('Tap the shapes that are '), ...compA, S(' '), OR, S(' '), ...compB, S('.')]
+                : [S('How many shapes ' + verb), ...compA, S(' '), OR, S(' '), ...compB, S('?')];
+        }
+
+        /* and(shape, not(color)) — "os X que NÃO são <cor>" */
+        {
+            const shapeAttr = pred.a, notColor = pred.b.a;
+            const g = SHAPE_DEFS[shapeAttr.value].pt.g;
+            const comp = this.predComplement(notColor, lang, g);
+            if (lang === 'pt') {
+                const verb = pastTense ? 'eram ' : 'são ';
+                if (qType === 'select') {
+                    const det = g === 'f' ? 'Clica nas ' : 'Clica nos ';
+                    return [S(det), this.shapeSeg(shapeAttr.value, 'pt'), S(' que '), NOT, S(' são '), ...comp, S('.')];
+                }
+                const det = g === 'f' ? 'Quantas ' : 'Quantos ';
+                return [S(det), this.shapeSeg(shapeAttr.value, 'pt'), S(' '), NOT, S(' ' + verb), ...comp, S('?')];
+            }
+            const verb = pastTense ? 'were ' : 'are ';
+            return qType === 'select'
+                ? [S('Tap the '), this.shapeSeg(shapeAttr.value, 'en'), S(' that are '), NOT, S(' '), ...comp, S('.')]
+                : [S('How many '), this.shapeSeg(shapeAttr.value, 'en'), S(' ' + verb), NOT, S(' '), ...comp, S('?')];
+        }
+    },
+
+    plainText(segs) { return segs.map(s => s.t).join(''); }
+};
+
+/* ════════════════════════════════════════════════════════════
+   Gerador do modo VERDADEIRO OU FALSO — afirmações sobre o
+   tabuleiro com valor de verdade calculado (~50/50).
+   ════════════════════════════════════════════════════════════ */
+const TrueFalse = {
+    lastSig: null,
+
+    generate(board, conf, desiredTruth) {
+        for (let i = 0; i < 80; i++) {
+            const st = this.randomStatement(board, conf);
+            if (!st) continue;
+            const sig = JSON.stringify(st.segments.pt.map(s => s.t));
+            if (sig === this.lastSig) continue;
+            if (st.truth === desiredTruth || i > 60) { this.lastSig = sig; return st; }
+        }
+        return this.randomStatement(board, conf);
+    },
+
+    randomStatement(board, conf) {
+        const kind = pick(['all', 'exists', 'countIs', 'none']);
+        const S = (t, k, c) => QuestionEngine.seg(t, k, c);
+        const cSeg = (key, lang, g, pl) => QuestionEngine.colorSeg(key, lang, g, pl);
+
+        if (kind === 'all') {
+            const cell = pick(board);
+            const shape = cell.shape;
+            const color = Math.random() < 0.6 ? cell.color : pick(conf.colors);
+            const ofShape = board.filter(c => c.shape === shape);
+            if (!ofShape.length) return null;
+            const truth = ofShape.every(c => c.color === color);
+            const g = SHAPE_DEFS[shape].pt.g;
+            return {
+                truth,
+                segments: {
+                    pt: [S(g === 'f' ? 'Todas as ' : 'Todos os ', 'key'), QuestionEngine.shapeSeg(shape, 'pt'), S(' são '), cSeg(color, 'pt', g, true), S('.')],
+                    en: [S('All the ', 'key'), QuestionEngine.shapeSeg(shape, 'en'), S(' are '), cSeg(color, 'en'), S('.')]
+                }
+            };
+        }
+        if (kind === 'exists') {
+            const shape = pick(conf.shapes);
+            const color = pick(conf.colors);
+            const truth = board.some(c => c.shape === shape && c.color === color);
+            const g = SHAPE_DEFS[shape].pt.g;
+            return {
+                truth,
+                segments: {
+                    pt: [S('Há '), S('pelo menos', 'key'), S(g === 'f' ? ' uma ' : ' um '), S(SHAPE_DEFS[shape].pt.s, 'key'), S(' '), cSeg(color, 'pt', g, false), S('.')],
+                    en: [S('There is '), S('at least', 'key'), S(' one '), cSeg(color, 'en'), S(' '), S(SHAPE_DEFS[shape].en.s, 'key'), S('.')]
+                }
+            };
+        }
+        if (kind === 'countIs') {
+            const cell = pick(board);
+            const shape = cell.shape;
+            const real = board.filter(c => c.shape === shape).length;
+            const claimTrue = Math.random() < 0.5;
+            let n = real;
+            if (!claimTrue) { n = real + (Math.random() < 0.5 && real > 1 ? -1 : 1); }
+            const truth = n === real;
+            const g = SHAPE_DEFS[shape].pt.g;
+            const noun = n === 1 ? SHAPE_DEFS[shape] : SHAPE_DEFS[shape];
+            const ptNoun = n === 1 ? noun.pt.s : noun.pt.p;
+            const enNoun = n === 1 ? noun.en.s : noun.en.p;
+            return {
+                truth,
+                segments: {
+                    pt: [S('Há '), S('exatamente ' + n, 'key'), S(' '), S(ptNoun, 'key'), S('.')],
+                    en: [S(n === 1 ? 'There is ' : 'There are '), S('exactly ' + n, 'key'), S(' '), S(enNoun, 'key'), S('.')]
+                }
+            };
+        }
+        // none
+        const color = pick(conf.colors);
+        const truth = !board.some(c => c.color === color);
+        return {
+            truth,
+            segments: {
+                pt: [S('Nenhuma', 'key'), S(' forma é '), cSeg(color, 'pt', 'f', false), S('.')],
+                en: [S('No', 'key'), S(' shape is '), cSeg(color, 'en'), S('.')]
+            }
+        };
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   Gerador do modo O INTRUSO — 8 formas partilham um atributo,
+   1 viola SÓ esse atributo (os restantes atributos do intruso
+   são copiados de uma das formas comuns).
+   ════════════════════════════════════════════════════════════ */
+const Intruder = {
+    /* Valores para atributos não-alvo, cada um usado pelo menos
+       2 vezes — evita um segundo "intruso" acidental (ex.: a
+       única estrela num tabuleiro onde o intruso é pela cor). */
+    pairedValues(pool, count) {
+        const vals = [];
+        while (vals.length < count) {
+            const v = pick(pool);
+            const remaining = count - vals.length;
+            const times = remaining === 3 ? 3 : Math.min(2, remaining);
+            for (let i = 0; i < times; i++) vals.push(v);
+        }
+        return shuffle(vals);
+    },
+
+    generate(conf, gridCols) {
+        const n = gridCols * gridCols;
+        const attrChoices = ['shape', 'color'];
+        if (conf.patterns.length > 2) attrChoices.push('pattern');
+        const attr = pick(attrChoices);
+
+        // pools sem branco/vazio para evitar o acoplamento cor↔padrão
+        const colorPool = conf.colors.filter(c => c !== 'branco');
+        const patternPool = conf.patterns.filter(p => p !== 'vazio');
+
+        const common = attr === 'shape' ? pick(conf.shapes)
+                     : attr === 'color' ? pick(colorPool)
+                     : pick(patternPool);
+        const differentPool = (attr === 'shape' ? conf.shapes : attr === 'color' ? colorPool : patternPool)
+            .filter(v => v !== common);
+        const intruderValue = pick(differentPool);
+
+        const shapeVals = attr === 'shape' ? null : this.pairedValues(conf.shapes, n - 1);
+        const colorVals = attr === 'color' ? null : this.pairedValues(colorPool, n - 1);
+        const patternVals = attr === 'pattern' ? null : this.pairedValues(patternPool, n - 1);
+
+        const cells = [];
+        for (let i = 0; i < n - 1; i++) {
+            cells.push({
+                shape: attr === 'shape' ? common : shapeVals[i],
+                color: attr === 'color' ? common : colorVals[i],
+                pattern: attr === 'pattern' ? common : patternVals[i]
+            });
+        }
+        // o intruso herda os outros atributos de uma forma comum
+        const donor = pick(cells);
+        const intruderCell = { ...donor };
+        intruderCell[attr] = intruderValue;
+        const answerIndex = rnd(n);
+        cells.splice(answerIndex, 0, intruderCell);
+        return { board: cells, answerIndex };
+    }
+};
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Timer — barra de tempo que esvazia (verde→amarelo→
+   →laranja). O tempo real é registado internamente para os
+   recordes; a penalização de erro soma segundos ao cronómetro.
+   ════════════════════════════════════════════════════════════ */
+const Timer = {
+    budget: 0, startTs: 0, penalty: 0, raf: null, running: false, onExpire: null, expired: false,
+
+    start(budgetS, onExpire) {
+        this.stop();
+        this.budget = budgetS;
+        this.penalty = 0;
+        this.startTs = performance.now();
+        this.running = true;
+        this.expired = false;
+        this.onExpire = onExpire || null;
+        this.loop();
+    },
+
+    elapsed() { return (performance.now() - this.startTs) / 1000 + this.penalty; },
+    left() { return this.budget - this.elapsed(); },
+
+    addPenalty(s, label) {
+        this.penalty += s;
+        UI.penaltyFloat(label || `+${s}s`);
+    },
+
+    stop() {
+        this.running = false;
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this.raf = null;
+    },
+
+    loop() {
+        if (!this.running) return;
+        const left = Math.max(0, this.left());
+        const frac = this.budget > 0 ? left / this.budget : 0;
+        const fill = $('timebar-fill');
+        fill.style.width = (frac * 100) + '%';
+        fill.style.backgroundColor = frac > 0.5 ? 'var(--time-ok)' : frac > 0.22 ? 'var(--time-warn)' : 'var(--time-danger)';
+        if (left <= 0 && !this.expired) {
+            this.expired = true;
+            if (this.onExpire) { this.stop(); this.onExpire(); return; }
+        }
+        this.raf = requestAnimationFrame(() => this.loop());
+    }
+};
+
+function starsFor(elapsedS, budgetS, errors) {
+    if (errors === 0 && elapsedS <= budgetS * FAST_FRACTION) return 3;
+    if (errors <= 1) return 2;
+    return 1;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Game / GameModes — fluxo central da partida.
+   Modos: classic · sprint · intruder · tf · memory · duel
+   ════════════════════════════════════════════════════════════ */
+const Game = {
+    ROUNDS: { classic: 10, sprint: Infinity, intruder: 8, tf: 10, memory: 5, duel: 10 },
+    CLASSIC_SCHEDULE: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4],
+    DUEL_SCHEDULE: [1, 2, 2, 3, 3],
+
+    start(mode, duelNames) {
+        AudioFX.ensure();
+        Speech.stop();
+        const conf = ageConf();
+        State.game = {
+            mode, conf,
+            round: 0,
+            totalRounds: this.ROUNDS[mode],
+            roundStars: [], starsTotal: 0,
+            streak: 0, bestStreak: 0,
+            errors: 0,
+            timeTotalS: 0,
+            score: 0, correctCount: 0,
+            level: 1, levelDelta: 0,
+            budget: 0,
+            phase: 'idle',
+            selected: new Set(),
+            question: null, board: null, gridCols: conf.grid,
+            tfOrder: shuffle([true, true, true, true, true, false, false, false, false, false]),
+            tfTruth: null,
+            intruderIndex: null,
+            duel: mode === 'duel' ? { names: duelNames, stars: [0, 0] } : null,
+            currentSegs: null,
+            ended: false
+        };
+        QuestionEngine.lastSig = null;
+        TrueFalse.lastSig = null;
+        UI.showScreen('game');
+        $('mode-label').textContent = T().modes[mode].name;
+        UI.updateStreak();
+        Mascot.setState('neutral');
+        if (mode === 'sprint') Timer.start(SPRINT_TOTAL_S, () => this.endMatch());
+        this.nextRound();
+    },
+
+    stroopActive() {
+        const g = State.game, conf = g.conf;
+        if (!State.settings.stroop || !conf.stroopAllowed) return false;
+        if (g.mode === 'sprint') return g.correctCount >= 10;   // Sprint: ativa após 10 acertos
+        return g.level >= 3;                                     // restantes: só a partir de N3
+    },
+
+    currentLevel() {
+        const g = State.game, conf = g.conf;
+        if (g.mode === 'sprint') return clamp(1 + Math.floor(g.correctCount / 4), 1, conf.maxLevel);
+        if (g.mode === 'duel') return clamp(this.DUEL_SCHEDULE[Math.floor(g.round / 2)] || 1, 1, conf.maxLevel);
+        if (g.mode === 'classic') {
+            const base = this.CLASSIC_SCHEDULE[g.round] || 1;
+            return clamp(base + g.levelDelta, 1, conf.maxLevel);   // ajuste adaptativo
+        }
+        if (g.mode === 'memory') return conf.maxLevel > 1 ? pick([1, 2]) : 1;
+        return 1;
+    },
+
+    /* Transição instantânea — a geração é local e síncrona,
+       nunca há ecrã de "loading". */
+    nextRound() {
+        const g = State.game;
+        if (!g || g.ended) return;
+        if (g.mode !== 'sprint' && g.round >= g.totalRounds) { this.endMatch(); return; }
+
+        g.errors = 0;
+        g.selected = new Set();
+        g.phase = 'play';
+        UI.hideAnswerUIs();
+        UI.updateRoundLabel();
+        UI.updateDuelBanner();
+
+        const conf = g.conf;
+        switch (g.mode) {
+            case 'tf': this.setupTFRound(); break;
+            case 'intruder': this.setupIntruderRound(); break;
+            case 'memory': this.setupMemoryRound(); break;
+            default: this.setupStandardRound(); break;
+        }
+    },
+
+    /* --- Clássico / Sprint / Duelo: pergunta do motor local --- */
+    setupStandardRound() {
+        const g = State.game, conf = g.conf;
+        g.level = this.currentLevel();
+        g.gridCols = (g.mode === 'sprint' && State.settings.sprintPro && conf.sprintProGrid)
+            ? conf.sprintProGrid : conf.grid;
+        const { board, question } = QuestionEngine.makeRound({
+            level: g.level, type: 'any', conf, gridCols: g.gridCols
+        });
+        g.board = board;
+        g.question = question;
+        Board.render(board, g.gridCols, { selectable: question.type === 'select' });
+        Board.onTap = (i) => this.onCellTap(i);
+        UI.renderQuestion(question.segments, { stroop: this.stroopActive() });
+        if (question.mentionsShape) Mascot.morphTo(question.mentionsShape);
+        if (question.type === 'select') UI.showConfirm();
+        else UI.showNumberPad(Math.min(g.gridCols * g.gridCols, 9));
+        if (g.mode !== 'sprint') {
+            g.budget = LEVEL_BUDGET[g.level] * conf.timeMult;
+            Timer.start(g.budget);
+        }
+    },
+
+    /* --- Verdadeiro ou Falso --- */
+    setupTFRound() {
+        const g = State.game, conf = g.conf;
+        g.level = 2;
+        g.gridCols = conf.grid;
+        g.board = Board.generate(conf, conf.grid);
+        Board.render(g.board, conf.grid, { selectable: false });
+        Board.onTap = null;
+        const st = TrueFalse.generate(g.board, conf, g.tfOrder[g.round]);
+        g.tfTruth = st.truth;
+        UI.renderQuestion(st.segments, { stroop: false });
+        UI.showVF();
+        g.budget = 15 * conf.timeMult;
+        Timer.start(g.budget);
+    },
+
+    /* --- O Intruso --- */
+    setupIntruderRound() {
+        const g = State.game, conf = g.conf;
+        g.level = 1;
+        g.gridCols = conf.grid;
+        const { board, answerIndex } = Intruder.generate(conf, conf.grid);
+        g.board = board;
+        g.intruderIndex = answerIndex;
+        Board.render(board, conf.grid, { selectable: true });
+        Board.onTap = (i) => this.onIntruderTap(i);
+        UI.renderQuestion({ pt: I18N.pt.intruderQ, en: I18N.en.intruderQ }, { stroop: false });
+        g.budget = 15 * conf.timeMult;
+        Timer.start(g.budget);
+    },
+
+    /* --- Memória Relâmpago: 5s a memorizar, depois tapa-se --- */
+    setupMemoryRound() {
+        const g = State.game, conf = g.conf;
+        g.gridCols = conf.grid;
+        const level = this.currentLevel();
+        g.level = level;
+        const { board, question } = QuestionEngine.makeRound({
+            level, type: 'count', conf, gridCols: conf.grid, pastTense: true
+        });
+        g.board = board;
+        g.question = question;
+        g.phase = 'memorize';
+        Board.render(board, conf.grid, { selectable: false });
+        Board.onTap = null;
+        UI.renderMemorizeMsg();
+        Timer.start(5);   // barra = contagem de memorização
+        const thisRound = g.round;
+        setTimeout(() => {
+            if (State.game !== g || g.ended || g.round !== thisRound) return;
+            Board.coverAll(true);
+            g.phase = 'play';
+            UI.renderQuestion(question.segments, { stroop: false });
+            UI.showNumberPad(Math.min(conf.grid * conf.grid, 9));
+            g.budget = 25 * conf.timeMult;
+            Timer.start(g.budget);
+        }, 5000);
+    },
+
+    /* ---------- interações ---------- */
+
+    /* Selecionar: toggle livre, SEM feedback certo/errado.
+       A avaliação só acontece no botão Confirmar. */
+    onCellTap(i) {
+        const g = State.game;
+        if (!g || g.phase !== 'play' || !g.question || g.question.type !== 'select') return;
+        AudioFX.tick();
+        if (g.selected.has(i)) { g.selected.delete(i); Board.markSelected(i, false); }
+        else { g.selected.add(i); Board.markSelected(i, true); }
+    },
+
+    confirmSelection() {
+        const g = State.game;
+        if (!g || g.phase !== 'play' || !g.question || g.question.type !== 'select') return;
+        const ans = new Set(g.question.answerIndices);
+        const wrongSel = [...g.selected].filter(i => !ans.has(i));
+        const missing = [...ans].filter(i => !g.selected.has(i));
+        if (wrongSel.length === 0 && missing.length === 0) { this.roundWon(); return; }
+        this.penalize();
+        // as formas erradas piscam e são desmarcadas; as em falta não se revelam
+        wrongSel.forEach(i => {
+            Board.errFlash(i);
+            g.selected.delete(i);
+            setTimeout(() => { const el = Board.cellEl(i); if (el) el.classList.remove('selected'); }, 560);
+        });
+    },
+
+    /* Contar: cada número errado custa penalização */
+    onNumber(n, btnEl) {
+        const g = State.game;
+        if (!g || g.phase !== 'play' || !g.question || g.question.type !== 'count') return;
+        if (n === g.question.answerCount) { this.roundWon(); return; }
+        this.penalize();
+        if (btnEl) {
+            btnEl.classList.remove('err'); void btnEl.offsetWidth;
+            btnEl.classList.add('err');
+            setTimeout(() => btnEl.classList.remove('err'), 500);
+        }
+    },
+
+    onVF(value) {
+        const g = State.game;
+        if (!g || g.phase !== 'play' || g.mode !== 'tf') return;
+        if (value === g.tfTruth) { this.roundWon(); return; }
+        // no V/F não há repetição (só restaria a outra opção):
+        // penaliza, conta 0 estrelas e avança
+        this.penalize();
+        g.phase = 'between';
+        g.roundStars.push(0);
+        const elapsed = Timer.elapsed();
+        Timer.stop();
+        g.timeTotalS += elapsed;
+        setTimeout(() => { g.round++; this.nextRound(); }, 900);
+    },
+
+    onIntruderTap(i) {
+        const g = State.game;
+        if (!g || g.phase !== 'play' || g.mode !== 'intruder') return;
+        if (i === g.intruderIndex) { this.roundWon(); return; }
+        this.penalize();
+        Board.errFlash(i);
+    },
+
+    /* Custo do erro: +3s no cronómetro (−5s no Sprint), quebra
+       da streak, som grave suave, shake e mascote surpreendida. */
+    penalize() {
+        const g = State.game;
+        g.errors++;
+        if (g.streak) { g.streak = 0; UI.updateStreak(); }
+        if (g.mode === 'sprint') Timer.addPenalty(SPRINT_PENALTY_S, `−${SPRINT_PENALTY_S}s`);
+        else Timer.addPenalty(PENALTY_S, `+${PENALTY_S}s`);
+        AudioFX.wrong();
+        Mascot.react('surprised');
+        const card = $('question-card');
+        card.classList.remove('shake'); void card.offsetWidth;
+        card.classList.add('shake');
+    },
+
+    roundWon() {
+        const g = State.game;
+        g.phase = 'between';
+        Speech.stop();
+        const elapsed = Timer.elapsed();
+
+        AudioFX.correct();
+        Mascot.react('happy');
+
+        if (g.errors === 0) {
+            g.streak++;
+            g.bestStreak = Math.max(g.bestStreak, g.streak);
+            if (g.streak >= 2) AudioFX.streak();
+            UI.updateStreak();
+        }
+
+        // pop nas formas certas (nunca pintadas de verde — só animação)
+        let popCells = [];
+        if (g.mode === 'intruder') popCells = [g.intruderIndex];
+        else if (g.question && g.question.answerIndices) popCells = g.question.answerIndices;
+        if (g.mode === 'memory') Board.coverAll(false);
+        popCells.forEach((idx, k) => Board.pop(idx, k * 90));
+
+        if (g.mode === 'sprint') {
+            g.correctCount++;
+            const mult = 1 + Math.floor(g.streak / 3);
+            g.score += 10 * mult;
+            UI.updateRoundLabel();
+            g.round++;
+            setTimeout(() => { if (!g.ended) this.nextRound(); }, 450);
+            return;
+        }
+
+        Timer.stop();
+        g.timeTotalS += elapsed;
+        const stars = starsFor(elapsed, g.budget, g.errors);
+        g.roundStars.push(stars);
+        g.starsTotal += stars;
+        if (g.duel) g.duel.stars[g.round % 2] += stars;
+
+        // ajuste adaptativo do Clássico
+        if (g.mode === 'classic') {
+            if (g.errors >= 2) g.levelDelta = -1;
+            else if (g.errors === 0 && elapsed <= g.budget * FAST_FRACTION) g.levelDelta = 1;
+            else g.levelDelta = 0;
+        }
+
+        setTimeout(() => UI.showBurst(stars), 300);
+        setTimeout(() => {
+            UI.hideBurst();
+            g.round++;
+            this.nextRound();
+        }, 1500);
+    },
+
+    quit() {
+        const g = State.game;
+        if (g) g.ended = true;
+        Timer.stop();
+        Speech.stop();
+        Board.onTap = null;
+        State.game = null;
+        UI.showScreen('home');
+    },
+
+    endMatch() {
+        const g = State.game;
+        if (!g || g.ended) return;
+        g.ended = true;
+        Timer.stop();
+        Speech.stop();
+        Board.onTap = null;
+        UI.showResults(g);
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: UI — ecrãs, ligações e apresentação.
+   ════════════════════════════════════════════════════════════ */
+const UI = {
+    recordsMode: 'classic',
+
+    showScreen(name) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        $('screen-' + name).classList.add('active');
+        const m = $('mascot');
+        m.classList.remove('celebrating');
+        if (name === 'home') Mascot.setState('sleep');
+        else if (name === 'game') Mascot.setState('neutral');
+        if (name === 'records') this.renderRecords();
+    },
+
+    /* ----- pergunta (com destaque de palavras-chave e Stroop) ----- */
+    renderQuestion(segments, { stroop = false } = {}) {
+        const g = State.game;
+        if (g) { g.currentSegs = segments; g.currentStroop = stroop; }
+        const el = $('question-text');
+        el.innerHTML = '';
+        const segs = segments[State.lang];
+        const plain = QuestionEngine.plainText(segs);
+        if (g) g.currentPlain = plain;
+
+        if (State.settings.listenOnly) {
+            el.textContent = T().listenTap;
+            Speech.speak(plain);
+        } else {
+            segs.forEach(s => {
+                if (s.k === 'p') { el.appendChild(document.createTextNode(s.t)); return; }
+                const span = document.createElement('span');
+                span.textContent = s.t;
+                if (s.k === 'not') span.className = 'q-not';
+                else if (s.k === 'or') span.className = 'q-or';
+                else span.className = 'q-key';
+                if (s.k === 'color' && stroop) {
+                    // Stroop: a palavra da cor pintada de OUTRA cor.
+                    // A pergunta refere-se sempre ao significado.
+                    const own = COLOR_DEFS[s.colorKey].hex;
+                    span.style.color = pick(CONTENT_HEXES.filter(h => h !== own));
+                }
+                el.appendChild(span);
+            });
+        }
+
+        // dica Stroop (uma vez por sessão)
+        const hint = $('stroop-hint');
+        if (stroop && !State.stroopHintShown) {
+            State.stroopHintShown = true;
+            hint.textContent = T().stroopHint;
+            hint.classList.remove('hidden');
+            setTimeout(() => hint.classList.add('hidden'), 5000);
+        }
+    },
+
+    renderMemorizeMsg() {
+        const g = State.game;
+        if (g) { g.currentSegs = null; g.currentPlain = ''; }
+        $('question-text').textContent = T().memorize;
+        $('stroop-hint').classList.add('hidden');
+    },
+
+    speakCurrent() {
+        const g = State.game;
+        if (g && g.currentPlain) Speech.speak(g.currentPlain);
+    },
+
+    /* ----- áreas de resposta ----- */
+    hideAnswerUIs() {
+        $('btn-confirm').classList.add('hidden');
+        $('number-pad').classList.add('hidden');
+        $('vf-wrap').classList.add('hidden');
+    },
+
+    showConfirm() {
+        const b = $('btn-confirm');
+        b.textContent = T().confirm;
+        b.classList.remove('hidden');
+    },
+
+    showNumberPad(maxN) {
+        const pad = $('number-pad');
+        pad.innerHTML = '';
+        pad.style.gridTemplateColumns = `repeat(${Math.min(maxN, 5)}, 1fr)`;
+        for (let i = 1; i <= maxN; i++) {
+            const b = document.createElement('button');
+            b.textContent = i;
+            b.addEventListener('click', () => Game.onNumber(i, b));
+            pad.appendChild(b);
+        }
+        pad.classList.remove('hidden');
+    },
+
+    showVF() {
+        $('btn-true').textContent = T().trueBtn;
+        $('btn-false').textContent = T().falseBtn;
+        $('vf-wrap').classList.remove('hidden');
+    },
+
+    /* ----- indicadores ----- */
+    updateRoundLabel() {
+        const g = State.game;
+        if (!g) return;
+        $('round-label').textContent = g.mode === 'sprint'
+            ? `${g.score} pts`
+            : `${T().round} ${Math.min(g.round + 1, g.totalRounds)}/${g.totalRounds}`;
+    },
+
+    updateStreak() {
+        const g = State.game;
+        const el = $('streak-badge');
+        if (g && g.streak >= 2) {
+            el.textContent = `🔥 x${g.streak}`;
+            el.classList.remove('hidden');
+        } else el.classList.add('hidden');
+    },
+
+    updateDuelBanner() {
+        const g = State.game;
+        const el = $('duel-banner');
+        if (g && g.duel) {
+            el.textContent = `${T().turnOf} ${g.duel.names[g.round % 2]} ✨`;
+            el.classList.remove('hidden');
+        } else el.classList.add('hidden');
+    },
+
+    penaltyFloat(label) {
+        const el = $('penalty-float');
+        el.textContent = label;
+        el.classList.remove('show'); void el.offsetWidth;
+        el.classList.add('show');
+    },
+
+    showBurst(stars) {
+        const el = $('burst');
+        el.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+            const s = document.createElement('span');
+            s.className = 'b-star' + (i < stars ? '' : ' off');
+            s.textContent = '★';
+            s.style.animationDelay = (i * 0.15) + 's';
+            el.appendChild(s);
+            if (i < stars) setTimeout(() => AudioFX.star(i), 150 * i + 100);
+        }
+        el.classList.add('show');
+    },
+
+    hideBurst() { $('burst').classList.remove('show'); },
+
+    /* ----- resultados ----- */
+    showResults(g) {
+        const t = T();
+        this.showScreen('results');
+        $('results-title').textContent = t.resultsTitle;
+        const stats = $('results-stats');
+        stats.innerHTML = '';
+        const row = (label, value) => {
+            const d = document.createElement('div');
+            d.className = 'r-row';
+            d.innerHTML = `<span>${label}</span><b>${value}</b>`;
+            stats.appendChild(d);
+        };
+
+        const duelBox = $('duel-result');
+        duelBox.classList.add('hidden');
+        duelBox.innerHTML = '';
+        const msgEl = $('record-msg');
+        msgEl.textContent = '';
+        msgEl.classList.remove('new-rec');
+
+        let celebrate = false;
+
+        if (g.mode === 'duel') {
+            stats.classList.add('hidden');
+            duelBox.classList.remove('hidden');
+            const [s0, s1] = g.duel.stars;
+            const winIdx = s0 === s1 ? -1 : (s0 > s1 ? 0 : 1);
+            g.duel.names.forEach((name, i) => {
+                const d = document.createElement('div');
+                d.className = 'duel-row' + (i === winIdx ? ' winner' : '');
+                d.innerHTML = `<span>${i === winIdx ? '🏆 ' : ''}${name}</span><b>${g.duel.stars[i]} ★</b>`;
+                duelBox.appendChild(d);
+            });
+            msgEl.textContent = winIdx === -1 ? t.tie : `${t.winner}: ${g.duel.names[winIdx]}!`;
+            celebrate = true;
+        } else if (g.mode === 'sprint') {
+            stats.classList.remove('hidden');
+            row(t.score, g.score);
+            row(t.answers, g.correctCount);
+            row(t.bestStreak, `🔥 x${g.bestStreak}`);
+            celebrate = this.handleRecord('sprint', { score: g.score });
+        } else {
+            stats.classList.remove('hidden');
+            const maxStars = g.totalRounds * 3;
+            row(t.totalStars, `⭐ ${g.starsTotal}/${maxStars}`);
+            row(t.bestStreak, `🔥 x${g.bestStreak}`);
+            row(t.totalTime, `${Math.round(g.timeTotalS)}s`);
+            const isNew = this.handleRecord(g.mode, {
+                stars: g.starsTotal,
+                time: Math.round(g.timeTotalS * 10) / 10
+            });
+            // confetti com 25+ estrelas (clássico) ou equivalente noutros modos
+            celebrate = isNew || g.starsTotal >= Math.ceil(maxStars * 0.83);
+        }
+
+        $('btn-again').textContent = t.playAgain;
+        $('btn-results-records').textContent = t.records;
+        $('btn-results-home').textContent = t.home;
+
+        if (celebrate) {
+            Mascot.setState('celebrate');
+            AudioFX.fanfare();
+            Confetti.launch();
+        } else {
+            Mascot.setState('happy');
+        }
+    },
+
+    /* Compara com o recorde pessoal (métrica principal) e grava
+       leaderboard (secundário). Devolve true se for novo recorde. */
+    handleRecord(mode, rec) {
+        const t = T();
+        const msgEl = $('record-msg');
+        const prev = Storage.getRecord(mode);
+        const name = State.playerName || t.anon;
+        let isNew = false;
+
+        if (mode === 'sprint') {
+            if (!prev) { msgEl.textContent = t.firstRecord; isNew = true; }
+            else if (rec.score > prev.score) { msgEl.textContent = t.newRecord; isNew = true; }
+            else msgEl.textContent = t.recordScoreDiff(prev.score - rec.score);
+            Storage.addToBoard(mode, { name, score: rec.score });
+        } else {
+            if (!prev) { msgEl.textContent = t.firstRecord; isNew = true; }
+            else if (rec.stars > prev.stars || (rec.stars === prev.stars && rec.time < prev.time)) {
+                msgEl.textContent = t.newRecord; isNew = true;
+            } else if (rec.stars === prev.stars) {
+                msgEl.textContent = t.recordTimeDiff(Math.max(1, Math.ceil(rec.time - prev.time)));
+            } else {
+                msgEl.textContent = t.recordStarsDiff(prev.stars);
+            }
+            Storage.addToBoard(mode, { name, stars: rec.stars, time: rec.time });
+        }
+        if (isNew) { Storage.setRecord(mode, rec); msgEl.classList.add('new-rec'); }
+        return isNew;
+    },
+
+    /* ----- recordes ----- */
+    renderRecords() {
+        const t = T();
+        $('records-title').textContent = '🏆 ' + t.records;
+        const pills = $('records-mode-pills');
+        pills.innerHTML = '';
+        ['classic', 'sprint', 'intruder', 'tf', 'memory'].forEach(m => {
+            const b = document.createElement('button');
+            b.textContent = t.modes[m].icon + ' ' + t.modes[m].name;
+            b.classList.toggle('active', m === this.recordsMode);
+            b.addEventListener('click', () => { this.recordsMode = m; this.renderRecords(); });
+            pills.appendChild(b);
+        });
+
+        const fmt = this.recordsMode === 'sprint' ? t.recordsFmt.score : t.recordsFmt.stars;
+        const rec = Storage.getRecord(this.recordsMode);
+        $('personal-best').textContent = rec
+            ? `${t.personalBest}: ${fmt(rec)}`
+            : t.noPersonalBest;
+
+        const list = $('leaderboard-list');
+        list.innerHTML = '';
+        const board = Storage.getBoard(this.recordsMode);
+        if (!board.length) {
+            const li = document.createElement('li');
+            li.textContent = t.noRecords;
+            list.appendChild(li);
+            return;
+        }
+        board.forEach((e, i) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${i + 1}. ${e.name}</span><span>${fmt(e)}</span>`;
+            list.appendChild(li);
+        });
+    },
+
+    /* ----- ecrã inicial ----- */
+    renderModeCards() {
+        const t = T();
+        const wrap = $('mode-cards');
+        wrap.innerHTML = '';
+        Object.keys(t.modes).forEach(mode => {
+            const m = t.modes[mode];
+            const card = document.createElement('button');
+            card.className = 'mode-card';
+            card.innerHTML = `<span class="mi">${m.icon}</span><h4>${m.name}</h4><p>${m.desc}</p>`;
+            card.addEventListener('click', () => {
+                AudioFX.ensure();
+                if (mode === 'duel') this.openDuelSetup();
+                else Game.start(mode);
+            });
+            wrap.appendChild(card);
+        });
+    },
+
+    openDuelSetup() {
+        const t = T();
+        $('duel-title').textContent = t.duelTitle;
+        $('duel-p1').placeholder = t.player1;
+        $('duel-p2').placeholder = t.player2;
+        $('btn-duel-start').textContent = t.startDuel;
+        $('btn-duel-back').textContent = t.back;
+        this.showScreen('duel');
+    },
+
+    drawLogo(el) {
+        el.innerHTML = '';
+        const letters = ['F', 'O', 'R', 'M', 'A'];
+        const colors = shuffle(CONTENT_HEXES.filter(h => h !== '#2B2B2B'));
+        const conf = ageConf();
+        letters.forEach((letter, i) => {
+            if (letter === 'O') {
+                const canvas = document.createElement('canvas');
+                canvas.width = 120; canvas.height = 120;
+                const cell = {
+                    shape: pick(conf.shapes),
+                    color: pick(conf.colors.filter(c => c !== 'branco')),
+                    pattern: 'solido'
+                };
+                Renderer.drawShape(canvas.getContext('2d'), cell, 120, 120);
+                el.appendChild(canvas);
+            } else {
+                const span = document.createElement('span');
+                span.textContent = letter;
+                span.style.color = colors[i % colors.length];
+                el.appendChild(span);
+            }
+        });
+        const bang = document.createElement('span');
+        bang.className = 'bang';
+        bang.textContent = '!';
+        el.appendChild(bang);
+    },
+
+    /* ----- i18n em toda a UI ----- */
+    applyI18n() {
+        const t = T();
+        document.documentElement.lang = State.lang === 'pt' ? 'pt-PT' : 'en-US';
+        $('lang-toggle').checked = State.lang === 'en';
+        $('tagline').textContent = t.tagline;
+        $('player-name').placeholder = t.namePlaceholder;
+        $('age-label').textContent = t.ageLabel;
+        this.renderModeCards();
+
+        $('settings-title').textContent = t.settingsTitle;
+        $('lbl-sound').textContent = t.sound;
+        $('lbl-stroop').innerHTML = `${t.stroop}<span class="set-info">${t.stroopInfo}</span>`;
+        $('lbl-listen').innerHTML = `${t.listenOnly}<span class="set-info">${t.listenOnlyInfo}</span>`;
+        $('lbl-sprintpro').textContent = t.sprintPro;
+        $('btn-settings-close').textContent = t.close;
+        $('btn-records-back').textContent = t.back;
+        $('btn-speak').title = t.speakTitle;
+        $('btn-quit').title = t.quitTitle;
+
+        // se houver jogo ativo, refaz a pergunta e botões no novo idioma
+        const g = State.game;
+        if (g && !g.ended) {
+            $('mode-label').textContent = t.modes[g.mode].name;
+            this.updateRoundLabel();
+            this.updateDuelBanner();
+            if (g.currentSegs) this.renderQuestion(g.currentSegs, { stroop: g.currentStroop });
+            if (!$('btn-confirm').classList.contains('hidden')) this.showConfirm();
+            if (!$('vf-wrap').classList.contains('hidden')) this.showVF();
+        }
+        if ($('screen-records').classList.contains('active')) this.renderRecords();
+    },
+
+    syncSettingsUI() {
+        $('set-sound').checked = State.settings.sound;
+        $('set-stroop').checked = State.settings.stroop;
+        $('set-listen').checked = State.settings.listenOnly;
+        $('set-sprintpro').checked = State.settings.sprintPro;
+        $('row-sprintpro').style.display = State.settings.age === '8-10' ? '' : 'none';
+        document.querySelectorAll('.age-pill').forEach(p =>
+            p.classList.toggle('active', p.dataset.age === State.settings.age));
+    },
+
+    bind() {
+        $('lang-toggle').addEventListener('change', (e) => {
+            State.lang = e.target.checked ? 'en' : 'pt';
+            this.applyI18n();
+        });
+
+        $('player-name').addEventListener('input', (e) => {
+            State.playerName = e.target.value.trim();
+            Storage.persist();
+        });
+
+        document.querySelectorAll('.age-pill').forEach(p => {
+            p.addEventListener('click', () => {
+                State.settings.age = p.dataset.age;
+                Storage.persist();
+                this.syncSettingsUI();
+                this.drawLogo($('logo-home'));
+            });
+        });
+
+        $('btn-settings').addEventListener('click', () => {
+            this.syncSettingsUI();
+            $('settings-modal').classList.remove('hidden');
+        });
+        $('btn-settings-close').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+        $('settings-modal').addEventListener('click', (e) => {
+            if (e.target === $('settings-modal')) $('settings-modal').classList.add('hidden');
+        });
+        const bindSet = (id, key) => {
+            $(id).addEventListener('change', (e) => {
+                State.settings[key] = e.target.checked;
+                Storage.persist();
+            });
+        };
+        bindSet('set-sound', 'sound');
+        bindSet('set-stroop', 'stroop');
+        bindSet('set-listen', 'listenOnly');
+        bindSet('set-sprintpro', 'sprintPro');
+
+        $('btn-records').addEventListener('click', () => this.showScreen('records'));
+        $('btn-records-back').addEventListener('click', () => this.showScreen('home'));
+
+        $('btn-duel-start').addEventListener('click', () => {
+            const t = T();
+            const n1 = $('duel-p1').value.trim() || t.player1;
+            const n2 = $('duel-p2').value.trim() || t.player2;
+            Game.start('duel', [n1, n2]);
+        });
+        $('btn-duel-back').addEventListener('click', () => this.showScreen('home'));
+
+        $('btn-quit').addEventListener('click', () => Game.quit());
+        $('btn-confirm').addEventListener('click', () => Game.confirmSelection());
+        $('btn-true').addEventListener('click', () => Game.onVF(true));
+        $('btn-false').addEventListener('click', () => Game.onVF(false));
+        $('btn-speak').addEventListener('click', () => { AudioFX.ensure(); this.speakCurrent(); });
+
+        $('btn-again').addEventListener('click', () => {
+            const g = State.game;
+            const mode = g ? g.mode : 'classic';
+            const names = g && g.duel ? g.duel.names : undefined;
+            Game.start(mode, names);
+        });
+        $('btn-results-records').addEventListener('click', () => {
+            const g = State.game;
+            if (g && g.mode !== 'duel') this.recordsMode = g.mode;
+            this.showScreen('records');
+        });
+        $('btn-results-home').addEventListener('click', () => {
+            State.game = null;
+            this.showScreen('home');
+        });
+    }
+};
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Mascot — "Formi", um blob redondo com dois olhos.
+   Truque de assinatura: quando a pergunta menciona uma forma,
+   a Formi transforma-se nessa forma (~600 ms) e volta.
+   Estados: neutra · feliz · surpreendida · a dormir · celebrar.
+   ════════════════════════════════════════════════════════════ */
+const Mascot = {
+    N: 72,                 // n.º de pontos amostrados por forma (para o morph)
+    CX: 60, CY: 82, R: 34,
+    current: null,
+    animRaf: null,
+    morphTimer: null,
+    blinkTimer: null,
+    state: 'neutral',
+
+    /* ---- amostragem de formas como N pontos à volta do centro ---- */
+    circlePoints() {
+        const pts = [];
+        for (let i = 0; i < this.N; i++) {
+            const a = -Math.PI / 2 + (i / this.N) * Math.PI * 2;
+            pts.push([this.CX + this.R * Math.cos(a), this.CY + this.R * Math.sin(a)]);
+        }
+        return pts;
+    },
+
+    polyPoints(verts) {
+        // percorre o perímetro do polígono e amostra N pontos equidistantes
+        const lens = [];
+        let total = 0;
+        for (let i = 0; i < verts.length; i++) {
+            const [x1, y1] = verts[i], [x2, y2] = verts[(i + 1) % verts.length];
+            const l = Math.hypot(x2 - x1, y2 - y1);
+            lens.push(l); total += l;
+        }
+        const pts = [];
+        let edge = 0, acc = 0;
+        for (let i = 0; i < this.N; i++) {
+            const target = (i / this.N) * total;
+            while (acc + lens[edge] < target) { acc += lens[edge]; edge++; }
+            const frac = (target - acc) / lens[edge];
+            const [x1, y1] = verts[edge], [x2, y2] = verts[(edge + 1) % verts.length];
+            pts.push([x1 + (x2 - x1) * frac, y1 + (y2 - y1) * frac]);
+        }
+        return pts;
+    },
+
+    regularPoly(n, r, rot = -Math.PI / 2) {
+        const v = [];
+        for (let i = 0; i < n; i++) {
+            const a = rot + i * 2 * Math.PI / n;
+            v.push([this.CX + r * Math.cos(a), this.CY + r * Math.sin(a)]);
+        }
+        return v;
+    },
+
+    shapePoints(kind) {
+        const { CX, CY, R } = this;
+        switch (kind) {
+            case 'quadrado': return this.polyPoints([[CX - R, CY - R], [CX + R, CY - R], [CX + R, CY + R], [CX - R, CY + R]]);
+            case 'triangulo': return this.polyPoints([[CX, CY - R * 1.1], [CX + R * 1.1, CY + R * 0.85], [CX - R * 1.1, CY + R * 0.85]]);
+            case 'losango': return this.polyPoints([[CX, CY - R * 1.25], [CX + R * 0.85, CY], [CX, CY + R * 1.25], [CX - R * 0.85, CY]]);
+            case 'pentagono': return this.polyPoints(this.regularPoly(5, R * 1.1));
+            case 'hexagono': return this.polyPoints(this.regularPoly(6, R * 1.1));
+            case 'estrela': {
+                const v = [];
+                for (let i = 0; i < 10; i++) {
+                    const r = i % 2 === 0 ? R * 1.25 : R * 0.55;
+                    const a = -Math.PI / 2 + i * Math.PI / 5;
+                    v.push([CX + r * Math.cos(a), CY + r * Math.sin(a)]);
+                }
+                return this.polyPoints(v);
+            }
+            case 'coracao': {
+                const pts = [];
+                const sc = R / 15;
+                for (let i = 0; i < this.N; i++) {
+                    const t = (i / this.N) * Math.PI * 2;
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                    pts.push([CX + x * sc, CY - y * sc]);
+                }
+                return pts;
+            }
+            default: return this.circlePoints();
+        }
+    },
+
+    setBody(pts) {
+        this.current = pts;
+        $('formi-body').setAttribute('d',
+            'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z');
+    },
+
+    animateTo(target, dur, done) {
+        if (this.animRaf) cancelAnimationFrame(this.animRaf);
+        const from = this.current.map(p => [...p]);
+        const t0 = performance.now();
+        const step = (now) => {
+            let t = clamp((now - t0) / dur, 0, 1);
+            const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;   // easeInOut
+            this.setBody(from.map((p, i) => [
+                p[0] + (target[i][0] - p[0]) * e,
+                p[1] + (target[i][1] - p[1]) * e
+            ]));
+            if (t < 1) this.animRaf = requestAnimationFrame(step);
+            else if (done) done();
+        };
+        this.animRaf = requestAnimationFrame(step);
+    },
+
+    /* morph suave de ~600 ms para a forma mencionada e regresso */
+    morphTo(shapeKey) {
+        if (this.state === 'sleep') return;
+        clearTimeout(this.morphTimer);
+        this.animateTo(this.shapePoints(shapeKey), 300);
+        this.morphTimer = setTimeout(() => this.animateTo(this.circlePoints(), 300), 900);
+    },
+
+    setEyes(mode) {
+        const l = $('formi-eye-l'), r = $('formi-eye-r');
+        const set = (ry, rx) => {
+            l.setAttribute('ry', ry); r.setAttribute('ry', ry);
+            l.setAttribute('rx', rx); r.setAttribute('rx', rx);
+        };
+        if (mode === 'sleep') set(1.2, 6);
+        else if (mode === 'wide') set(10, 7);
+        else set(8, 6);
+    },
+
+    setMouth(mode) {
+        const m = $('formi-mouth');
+        const paths = {
+            neutral: 'M52 94 Q60 98 68 94',
+            happy: 'M46 90 Q60 106 74 90',
+            surprised: 'M60 92 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0',
+            sleep: 'M54 95 Q60 98 66 95'
+        };
+        m.setAttribute('d', paths[mode] || paths.neutral);
+        m.setAttribute('fill', mode === 'surprised' ? '#2B2B2B' : 'none');
+    },
+
+    setState(state) {
+        this.state = state;
+        const el = $('mascot');
+        el.classList.remove('jump', 'celebrating');
+        $('formi-zzz').setAttribute('opacity', state === 'sleep' ? '1' : '0');
+        if (state === 'sleep') { this.setEyes('sleep'); this.setMouth('sleep'); }
+        else if (state === 'happy') { this.setEyes('normal'); this.setMouth('happy'); }
+        else if (state === 'surprised') { this.setEyes('wide'); this.setMouth('surprised'); }
+        else if (state === 'celebrate') {
+            this.setEyes('normal'); this.setMouth('happy');
+            el.classList.add('celebrating');
+            setTimeout(() => el.classList.remove('celebrating'), 3500);
+        }
+        else { this.setEyes('normal'); this.setMouth('neutral'); }
+    },
+
+    /* reação temporária (feliz/surpreendida) e regresso a neutra */
+    react(state) {
+        if (this.state === 'sleep' || this.state === 'celebrate') return;
+        this.setState(state);
+        const el = $('mascot');
+        if (state === 'happy') {
+            el.classList.remove('jump'); void el.offsetWidth;
+            el.classList.add('jump');
+        }
+        clearTimeout(this.reactTimer);
+        this.reactTimer = setTimeout(() => {
+            if (this.state === state) this.setState('neutral');
+        }, 1200);
+    },
+
+    init() {
+        this.setBody(this.circlePoints());
+        this.setState('sleep');
+        // pestanejar ocasional
+        this.blinkTimer = setInterval(() => {
+            if (this.state !== 'neutral' && this.state !== 'happy') return;
+            this.setEyes('sleep');
+            setTimeout(() => { if (this.state === 'neutral' || this.state === 'happy') this.setEyes('normal'); }, 140);
+        }, 3600);
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   MÓDULO: Confetti — celebração de fim de partida.
+   ════════════════════════════════════════════════════════════ */
+const Confetti = {
+    raf: null,
+
+    launch() {
+        const canvas = $('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = [...CONTENT_HEXES, '#FFC94D'];
+        const parts = [];
+        for (let i = 0; i < 140; i++) {
+            parts.push({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.5,
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: 2 + Math.random() * 3.5,
+                rot: Math.random() * Math.PI * 2,
+                vr: (Math.random() - 0.5) * 0.25,
+                w: 7 + Math.random() * 7,
+                h: 5 + Math.random() * 5,
+                color: pick(colors)
+            });
+        }
+        const t0 = performance.now();
+        if (this.raf) cancelAnimationFrame(this.raf);
+        const step = (now) => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (now - t0 > 3800) { this.raf = null; return; }
+            parts.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            this.raf = requestAnimationFrame(step);
+        };
+        this.raf = requestAnimationFrame(step);
+    }
+};
+
+/* ════════════════════════════════════════════════════════════
+   ARRANQUE
+   ════════════════════════════════════════════════════════════ */
+function init() {
+    Storage.load();
+    Speech.init();
+    Mascot.init();
+    $('player-name').value = State.playerName;
+    UI.syncSettingsUI();
+    UI.bind();
+    UI.applyI18n();
+    UI.drawLogo($('logo-home'));
+    UI.showScreen('home');
+    // o AudioContext só pode nascer após interação do utilizador
+    document.body.addEventListener('pointerdown', () => AudioFX.ensure(), { once: true });
+}
+
+window.addEventListener('load', init);
+
+/* ════════════════════════════════════════════════════════════
+   TESTE MENTAL DOS GERADORES — 3 exemplos por nível.
+
+   Tabuleiro de exemplo (3×3, faixa 6–7), índices 0..8:
+     0: círculo vermelho sólido      1: estrela azul listrado
+     2: quadrado vermelho sólido     3: triângulo amarelo pontilhado
+     4: círculo branco vazio         5: losango azul xadrez
+     6: estrela vermelha sólida      7: quadrado preto sólido
+     8: círculo azul listrado
+
+   N1 (uma condição):
+     "Quantos círculos há?"                       → 3 (índices 0, 4, 8)
+     "Clica em todas as formas vermelhas."        → {0, 2, 6}
+     "Quantas formas com padrão listrado há?"     → 2 (índices 1, 8)
+
+   N2 (duas condições, E):
+     "Clica nos círculos azuis."                  → {8}
+     "Quantos quadrados vermelhos há?"            → 1 (índice 2)
+     "Clica nas formas azuis com padrão listrado."→ {1, 8}
+
+   N3 (negação):
+     "Quantas formas NÃO são azuis?"              → 6 (0,2,3,4,6,7)
+     "Clica nas formas que NÃO são círculos."     → {1,2,3,5,6,7}
+     "Quantas formas NÃO têm padrão sólido?"      → 5 (1,3,4,5,8)
+
+   N4 (lógica composta):
+     "Clica nas formas que são vermelhas OU estrelas."   → {0,1,2,6}
+     "Quantos círculos NÃO são azuis?"                   → 2 (índices 0, 4)
+     "Quantas formas são amarelas OU quadrados?"         → 3 (índices 2, 3, 7)
+
+   Verdadeiro ou Falso (sobre o mesmo tabuleiro):
+     "Todas as estrelas são vermelhas."  → FALSO (a estrela 1 é azul)
+     "Há exatamente 3 círculos."         → VERDADEIRO
+     "Nenhuma forma é preta."            → FALSO (o quadrado 7 é preto)
+
+   O Intruso: atributo comum = forma (8 círculos, 1 quadrado);
+   o quadrado herda cor+padrão de um dos círculos, logo só a
+   FORMA o distingue → resposta = índice do quadrado.
+   ════════════════════════════════════════════════════════════ */
+</script>
+</body>
+</html>
